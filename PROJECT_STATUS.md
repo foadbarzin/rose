@@ -1,31 +1,34 @@
-# Rose Finance - Project Status
+# وضعیت واقعی پروژه Rose Sefid Beauty Clinic
+آخرین بازبینی: ۱۴۰۵/۰۹/۱۷
 
-Last updated: 2026-12-08
-Current code version: 0.2.0
-Default branch: main
+## محیط فعال
+- Worker: white-rose-clinic
+- D1: white-rose-clinic-db
+- رابط: فارسی RTL، Vazirmatn، تاریخ شمسی، ارقام فارسی، ریال
+- هویت بصری: مشکی، سبز کله‌غازی/زمردی، طلایی
+- داده نمونه ایجاد نشده است.
 
-## Confirmed in GitHub
-- Worker entry point and static assets exist.
-- D1 migrations 0001 and 0002 exist.
-- Account and double-entry journal APIs exist.
-- Persian RTL UI includes account setup, voucher entry and trial balance.
-- API uses a server-side secret; the browser session keeps the key only in sessionStorage.
-- SQL smoke test passed locally for the ledger schema, sequence generation, balanced lines and posted-entry immutability.
-- Jalali conversion spot checks passed for 1404/01/01, 1405/01/01, 1405/09/17 and 1405/12/29.
+## موجود و قابل استفاده در کد
+- ورود، نشست و راه‌اندازی مدیر اولیه
+- نقش admin/staff و مجوزهای جزئی برای بخش‌های موجود
+- مراجعین، خدمات، پزشکان، اپراتورها، کمیسیون، فاکتور immutable، هزینه، گزارش پایه
+- migration عملیاتی شامل نوبت‌ها، اتاق/تجهیزات، پروفایل پزشکی، یادداشت بالینی، رضایت‌ها، طرح درمان/جلسات، تأمین‌کنندگان، اقلام و بچ انبار، گردش موجودی، پرداخت و فایل‌های پرونده
+- این PR: API پایه نوبت‌دهی با کنترل تداخل منابع، پروفایل پزشکی، یادداشت بالینی، رضایت‌نامه نسخه‌دار، طرح درمان و جلسات؛ مجوزهای read/write مستقل.
 
-## Not complete / not production ready
-- No Cloudflare D1 database ID has been configured.
-- Migrations have not been applied to a real Cloudflare database.
-- Worker has not been deployed or tested against a live D1 binding.
-- Multi-user authentication, user provisioning, roles and session management are not implemented.
-- Shared API-token access is a temporary single-admin development gate, not a production identity system.
-- No automated integration test suite, security review, backup/restore drill or load test.
-- No edit/reversal workflow, attachments, bank reconciliation, closing periods or export files.
+## وضعیت این تغییر
+- مشخصات جامع محصول و مقررات/عملیات در docs/clinic-comprehensive-spec-fa.md ثبت شده است.
+- APIهای فاز اول در حال تکمیل هستند.
+- UI اختصاصی این ماژول‌ها هنوز کامل نشده و تا پایان آن‌ها این قابلیت‌ها از نظر کاربر نهایی کامل محسوب نمی‌شوند.
+- تست end-to-end و تست سناریوهای بالینی/امنیتی هنوز انجام نشده است.
 
-## Required before production
-1. Configure the real D1 database ID in wrangler.toml.
-2. Apply migrations to the target D1 database.
-3. Set a strong ROSE_API_TOKEN Worker secret.
-4. Implement proper user authentication and authorization (preferably Cloudflare Access JWT validation or a dedicated identity provider).
-5. Add request rate limiting, backup policy, reversal workflow and automated tests.
-6. Deploy to a staging Worker, run API/UI acceptance tests, then deploy production.
+## مراحل باقی‌مانده
+1. تکمیل UI تقویم، پذیرش، پرونده پزشکی، رضایت‌نامه و طرح درمان.
+2. مدیریت موجودی بچ‌محور، مصرف مواد در جلسه و تجهیزات/سرویس.
+3. پرداخت چندگانه، صندوق، استرداد/سند اصلاحی و تطبیق بانکی.
+4. پیامک با درگاه واقعی، CRM، چاپ و خروجی.
+5. نقش‌های تخصصی، MFA، نشست‌های محدود و حسابرسی مشاهده پرونده حساس.
+6. اتصال رسمی مالیاتی و سایر یکپارچگی‌ها پس از دسترسی و اعتبارسنجی مشخصات رسمی.
+7. آزمون پذیرش، امنیت مستقل، backup/restore و آموزش کاربران.
+
+## محدودیت بهره‌برداری
+این نسخه را نباید تا تکمیل UI، مجوزهای نهایی، تست امنیتی و بازیابی پشتیبان به‌عنوان سامانه پزشکی production-ready معرفی کرد. اطلاعات واقعی حساس بیمار را در قابلیت‌های آزمایشی وارد نکنید.
