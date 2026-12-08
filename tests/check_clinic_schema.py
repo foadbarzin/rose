@@ -9,7 +9,7 @@ for path in sorted((root / "migrations").glob("*.sql")):
 
 tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 required = {
-    "clinic_users", "clinic_sessions", "clinic_audit_log", "clinic_customers", "clinic_services",
+    "clinic_users", "clinic_sessions", "clinic_login_attempts", "clinic_audit_log", "clinic_customers", "clinic_services",
     "clinic_providers", "clinic_provider_service_rates", "clinic_invoices",
     "clinic_invoice_items", "clinic_expenses", "clinic_invoice_sequences",
     "clinic_sync_receipts"
