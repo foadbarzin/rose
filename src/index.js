@@ -1,279 +1,54 @@
-const JSON_HEADERS = {
-  "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store",
-  "x-content-type-options": "nosniff"
-};
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
-}
-
-function error(message, status = 400, code = "invalid_request") {
-  return json({ ok: false, error: code, message }, status);
-}
-
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-function validIsoDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value + "T00:00:00.000Z");
-  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}
-
-function validFiscalYear(value) {
-  return typeof value === "string" && /^14\d{2}$/.test(value);
-}
-
-function validText(value, max = 250) {
-  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
-}
-
-function validMoney(value) {
-  return Number.isSafeInteger(value) && value > 0;
-}
-
-async function readJson(request) {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 64 * 1024) throw new Error("حجم درخواست بیش از حد مجاز است.");
-  const body = await request.json();
-  if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("ساختار درخواست نامعتبر است.");
-  return body;
-}
-
-async function requireAuth(request, env) {
-  if (!env.ROSE_API_TOKEN) return { ok: false, response: error("کلید امنیتی سرور تنظیم نشده است.", 503, "server_not_configured") };
-  const auth = request.headers.get("authorization") || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (!safeEqual(token, env.ROSE_API_TOKEN)) return { ok: false, response: error("دسترسی مجاز نیست.", 401, "unauthorized") };
-  return { ok: true };
-}
-
-async function audit(env, action, entityType, entityId, details = {}) {
-  await env.DB.prepare(
-    "INSERT INTO audit_log (id, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), action, entityType, entityId, JSON.stringify(details)).run();
-}
-
-async function listAccounts(env) {
-  const result = await env.DB.prepare(
-    `SELECT a.id, a.code, a.name, a.account_type, a.parent_id, a.is_active,
-      (SELECT COUNT(*) FROM accounts c WHERE c.parent_id = a.id) AS child_count
-     FROM accounts a ORDER BY a.code`
-  ).all();
-  return json({ ok: true, data: result.results || [] });
-}
-
-async function createAccount(request, env) {
-  let body;
-  try { body = await readJson(request); } catch (e) { return error(e.message); }
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const type = body.account_type;
-  const parentId = body.parent_id || null;
-  const allowedTypes = ["asset", "liability", "equity", "income", "expense"];
-  if (!validText(name, 120)) return error("نام حساب باید بین ۱ تا ۱۲۰ نویسه باشد.");
-  if (!allowedTypes.includes(type)) return error("نوع حساب نامعتبر است.");
-
-  let parent = null;
-  if (parentId) {
-    parent = await env.DB.prepare("SELECT id, code, account_type FROM accounts WHERE id = ? AND is_active = 1").bind(parentId).first();
-    if (!parent) return error("حساب مادر پیدا نشد یا غیرفعال است.", 404, "parent_not_found");
-    if (parent.account_type !== type) return error("نوع حساب زیرمجموعه باید با حساب مادر یکسان باشد.");
-    const depth = await env.DB.prepare(
-      `WITH RECURSIVE ancestors(id, parent_id, depth) AS (
-        SELECT id, parent_id, 1 FROM accounts WHERE id = ?
-        UNION ALL
-        SELECT a.id, a.parent_id, ancestors.depth + 1
-        FROM accounts a JOIN ancestors ON a.id = ancestors.parent_id
-      ) SELECT MAX(depth) AS depth FROM ancestors`
-    ).bind(parentId).first();
-    if ((depth?.depth || 0) >= 3) return error("حداکثر سطح حسابداری سه سطح است.");
-  }
-
-  const parentKey = parentId || "ROOT";
-  const seq = await env.DB.prepare(
-    `INSERT INTO account_code_sequences(parent_key, next_value) VALUES (?, 1)
-     ON CONFLICT(parent_key) DO UPDATE SET next_value = next_value + 1
-     RETURNING next_value`
-  ).bind(parentKey).first();
-  if (!seq || seq.next_value > 99) return error("ظرفیت شماره‌گذاری این گروه حساب تکمیل شده است.", 409, "account_code_exhausted");
-
-  const segment = String(seq.next_value).padStart(2, "0");
-  const code = (parent ? parent.code : "") + segment;
-  const id = crypto.randomUUID();
-  try {
-    await env.DB.batch([
-      env.DB.prepare(
-        "INSERT INTO accounts (id, code, name, account_type, parent_id) VALUES (?, ?, ?, ?, ?)"
-      ).bind(id, code, name, type, parentId),
-      env.DB.prepare(
-        "INSERT INTO audit_log (id, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?)"
-      ).bind(crypto.randomUUID(), "account.created", "account", id, JSON.stringify({ code, name, account_type: type, parent_id: parentId }))
-    ]);
-    return json({ ok: true, data: { id, code, name, account_type: type, parent_id: parentId } }, 201);
-  } catch (e) {
-    return error("ثبت حساب انجام نشد؛ اطلاعات ورودی یا کد حساب را بررسی کنید.", 409, "account_conflict");
-  }
-}
-
-async function listJournals(url, env) {
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
-  const offset = Math.max(Number(url.searchParams.get("offset") || 0), 0);
-  const from = url.searchParams.get("from");
-  const to = url.searchParams.get("to");
-  if (from && !validIsoDate(from)) return error("تاریخ شروع باید به شکل میلادی YYYY-MM-DD باشد.");
-  if (to && !validIsoDate(to)) return error("تاریخ پایان باید به شکل میلادی YYYY-MM-DD باشد.");
-  if (from && to && from > to) return error("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
-  const result = await env.DB.prepare(
-    `SELECT j.id, j.document_no, j.entry_date, j.fiscal_year, j.description, j.created_at,
-      COALESCE(SUM(l.debit_rial), 0) AS total_debit,
-      COALESCE(SUM(l.credit_rial), 0) AS total_credit
-     FROM journal_entries j JOIN journal_lines l ON l.journal_entry_id = j.id
-     WHERE (? IS NULL OR j.entry_date >= ?) AND (? IS NULL OR j.entry_date <= ?)
-     GROUP BY j.id ORDER BY j.entry_date DESC, j.document_no DESC LIMIT ? OFFSET ?`
-  ).bind(from, from, to, to, limit, offset).all();
-  return json({ ok: true, data: result.results || [], pagination: { limit, offset } });
-}
-
-async function createJournal(request, env) {
-  let body;
-  try { body = await readJson(request); } catch (e) { return error(e.message); }
-  if (!validIsoDate(body.entry_date)) return error("تاریخ سند باید به شکل میلادی YYYY-MM-DD ارسال شود.");
-  if (!validFiscalYear(body.fiscal_year)) return error("سال مالی باید به شکل شمسی چهاررقمی و از ۱۴۰۰ تا ۱۴۹۹ باشد.");
-  if (!validText(body.description, 500)) return error("شرح سند الزامی است و حداکثر ۵۰۰ نویسه دارد.");
-  if (!Array.isArray(body.lines) || body.lines.length < 2 || body.lines.length > 100) return error("سند باید حداقل دو و حداکثر صد ردیف داشته باشد.");
-
-  let debitTotal = 0;
-  let creditTotal = 0;
-  const normalized = [];
-  for (const [index, line] of body.lines.entries()) {
-    if (!line || typeof line.account_id !== "string") return error(`حساب ردیف ${index + 1} نامعتبر است.`);
-    const debit = line.debit_rial === undefined ? 0 : line.debit_rial;
-    const credit = line.credit_rial === undefined ? 0 : line.credit_rial;
-    if (!Number.isSafeInteger(debit) || debit < 0 || !Number.isSafeInteger(credit) || credit < 0) return error(`مبلغ ردیف ${index + 1} باید عدد صحیح ریالی باشد.`);
-    if ((debit > 0) === (credit > 0)) return error(`در ردیف ${index + 1} دقیقاً یکی از بدهکار یا بستانکار باید مثبت باشد.`);
-    if (!validMoney(debit || credit)) return error(`مبلغ ردیف ${index + 1} باید بیشتر از صفر باشد.`);
-    debitTotal += debit;
-    creditTotal += credit;
-    if (!Number.isSafeInteger(debitTotal) || !Number.isSafeInteger(creditTotal)) return error("جمع مبالغ از محدوده مجاز بیشتر است.");
-    normalized.push({ account_id: line.account_id, debit, credit, description: validText(line.description || "", 250) ? line.description.trim() : null });
-  }
-  if (debitTotal !== creditTotal) return error("سند تراز نیست؛ جمع بدهکار و بستانکار باید برابر باشد.", 422, "unbalanced_journal");
-
-  const ids = [...new Set(normalized.map(x => x.account_id))];
-  const placeholders = ids.map(() => "?").join(",");
-  const accounts = await env.DB.prepare(
-    `SELECT id, code, name, is_active,
-      (SELECT COUNT(*) FROM accounts c WHERE c.parent_id = accounts.id) AS child_count
-     FROM accounts WHERE id IN (${placeholders})`
-  ).bind(...ids).all();
-  const accountMap = new Map((accounts.results || []).map(a => [a.id, a]));
-  for (const line of normalized) {
-    const account = accountMap.get(line.account_id);
-    if (!account || !account.is_active) return error("یکی از حساب‌های سند وجود ندارد یا غیرفعال است.", 422, "invalid_account");
-    if (account.child_count > 0) return error("ثبت سند فقط روی حساب‌های تفصیلی (بدون زیرمجموعه) مجاز است.", 422, "non_leaf_account");
-  }
-
-  const sequenceKey = `JV-${body.fiscal_year}`;
-  const sequence = await env.DB.prepare(
-    `INSERT INTO document_sequences(sequence_key, next_value) VALUES (?, 1)
-     ON CONFLICT(sequence_key) DO UPDATE SET next_value = next_value + 1
-     RETURNING next_value`
-  ).bind(sequenceKey).first();
-  const documentNo = `JV-${body.fiscal_year}-${String(sequence.next_value).padStart(6, "0")}`;
-  const entryId = crypto.randomUUID();
-  const statements = [
-    env.DB.prepare(
-      "INSERT INTO journal_entries (id, document_no, entry_date, fiscal_year, description) VALUES (?, ?, ?, ?, ?)"
-    ).bind(entryId, documentNo, body.entry_date, body.fiscal_year, body.description.trim())
-  ];
-  normalized.forEach((line, index) => {
-    statements.push(env.DB.prepare(
-      "INSERT INTO journal_lines (id, journal_entry_id, line_no, account_id, description, debit_rial, credit_rial) VALUES (?, ?, ?, ?, ?, ?, ?)"
-    ).bind(crypto.randomUUID(), entryId, index + 1, line.account_id, line.description, line.debit, line.credit));
-  });
-  statements.push(env.DB.prepare(
-    "INSERT INTO audit_log (id, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), "journal.posted", "journal_entry", entryId, JSON.stringify({ document_no: documentNo, debit_total: debitTotal, credit_total: creditTotal })));
-
-  try {
-    await env.DB.batch(statements);
-    return json({ ok: true, data: { id: entryId, document_no: documentNo, entry_date: body.entry_date, fiscal_year: body.fiscal_year, debit_total: debitTotal, credit_total: creditTotal, status: "posted" } }, 201);
-  } catch (e) {
-    return error("ثبت سند انجام نشد؛ عملیات پایگاه داده را بررسی کنید.", 409, "journal_conflict");
-  }
-}
-
-async function trialBalance(url, env) {
-  const from = url.searchParams.get("from");
-  const to = url.searchParams.get("to");
-  if (from && !validIsoDate(from)) return error("تاریخ شروع نامعتبر است.");
-  if (to && !validIsoDate(to)) return error("تاریخ پایان نامعتبر است.");
-  if (from && to && from > to) return error("بازه تاریخ نامعتبر است.");
-  const result = await env.DB.prepare(
-    `SELECT a.id, a.code, a.name, a.account_type,
-      COALESCE((SELECT SUM(l.debit_rial) FROM journal_lines l
-        JOIN journal_entries j ON j.id = l.journal_entry_id
-        WHERE l.account_id = a.id AND (? IS NULL OR j.entry_date >= ?) AND (? IS NULL OR j.entry_date <= ?)), 0) AS debit_rial,
-      COALESCE((SELECT SUM(l.credit_rial) FROM journal_lines l
-        JOIN journal_entries j ON j.id = l.journal_entry_id
-        WHERE l.account_id = a.id AND (? IS NULL OR j.entry_date >= ?) AND (? IS NULL OR j.entry_date <= ?)), 0) AS credit_rial
-     FROM accounts a
-     WHERE a.is_active = 1
-       AND NOT EXISTS (SELECT 1 FROM accounts child WHERE child.parent_id = a.id)
-     ORDER BY a.code`
-  ).bind(from, from, to, to, from, from, to, to).all();
-  const data = (result.results || []).map(row => ({
-    ...row,
-    balance_rial: row.debit_rial - row.credit_rial
-  }));
-  const totals = data.reduce((acc, row) => {
-    acc.debit_rial += row.debit_rial;
-    acc.credit_rial += row.credit_rial;
-    return acc;
-  }, { debit_rial: 0, credit_rial: 0 });
-  return json({ ok: true, data, totals, balanced: totals.debit_rial === totals.credit_rial });
-}
-
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/")) {
-      if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: {
-          "access-control-allow-methods": "GET, POST, OPTIONS",
-          "access-control-allow-headers": "content-type, authorization"
-        }});
-      }
-      if (url.pathname === "/api/health" && request.method === "GET") {
-        let database = "not_configured";
-        if (env.DB) {
-          try { await env.DB.prepare("SELECT 1 AS ok").first(); database = "connected"; }
-          catch { database = "error"; }
-        }
-        return json({ ok: true, application: "Rose Finance", version: "0.2.0", currency: "IRR", calendar: "jalali-display", database });
-      }
-      if (!env.DB) return error("پایگاه داده متصل نیست.", 503, "database_not_configured");
-      const auth = await requireAuth(request, env);
-      if (!auth.ok) return auth.response;
-
-      try {
-        if (url.pathname === "/api/accounts" && request.method === "GET") return await listAccounts(env);
-        if (url.pathname === "/api/accounts" && request.method === "POST") return await createAccount(request, env);
-        if (url.pathname === "/api/journals" && request.method === "GET") return await listJournals(url, env);
-        if (url.pathname === "/api/journals" && request.method === "POST") return await createJournal(request, env);
-        if (url.pathname === "/api/reports/trial-balance" && request.method === "GET") return await trialBalance(url, env);
-        return error("مسیر یا روش درخواست پیدا نشد.", 404, "not_found");
-      } catch {
-        return error("خطای داخلی سرور رخ داد.", 500, "internal_error");
-      }
-    }
-
-    if (env.ASSETS) return env.ASSETS.fetch(request);
-    return new Response("Rose Finance - assets are not configured", { status: 503 });
-  }
-};
+const H={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
+const j=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:H});
+const fail=(message,status=400)=>j({ok:false,message},status);
+const uuid=()=>crypto.randomUUID();
+const textOk=(v,n=200)=>typeof v==="string"&&v.trim().length>0&&v.trim().length<=n;
+const intOk=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const dateOk=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
+const bp=v=>Number.isInteger(v)&&v>=0&&v<=10000;
+async function bodyOf(req){const n=Number(req.headers.get("content-length")||0);if(n>100000)throw Error("درخواست بیش از حد بزرگ است");const b=await req.json();if(!b||Array.isArray(b)||typeof b!=="object")throw Error("بدنه نامعتبر است");return b}
+async function hashPassword(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:310000,hash:"SHA-256"},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function sha(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function token(){const a=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...a)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")}
+async function audit(env,user,action,type,id,details={}){await env.DB.prepare("INSERT INTO audit_log(id,actor_user_id,action,entity_type,entity_id,details_json) VALUES(?,?,?,?,?,?)").bind(uuid(),user?.id||null,action,type,id,JSON.stringify(details)).run()}
+async function auth(req,env){const t=(req.headers.get("authorization")||"").replace(/^Bearer /,"");if(!t)return null;const s=await env.DB.prepare("SELECT s.id_hash,s.expires_at,u.id,u.username,u.display_name,u.role,u.permissions_json,u.must_change_password FROM clinic_sessions s JOIN clinic_users u ON u.id=s.user_id WHERE s.id_hash=? AND s.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') AND u.is_active=1").bind(await sha(t)).first();if(!s)return null;return {...s,permissions:JSON.parse(s.permissions_json||"{}")}}
+function allowed(user,permission){return user.role==="admin"||user.permissions[permission]===true}
+async function need(req,env,permission){const u=await auth(req,env);if(!u)return {response:fail("ابتدا وارد سامانه شوید",401)};if(u.must_change_password&&permission!=="password.change")return {response:fail("ابتدا باید رمز عبور اولیه را تغییر دهید",403)};if(permission&&!allowed(u,permission))return {response:fail("دسترسی کافی ندارید",403)};return {user:u}}
+async function list(env,table,columns,order){return (await env.DB.prepare("SELECT "+columns+" FROM "+table+" ORDER BY "+order).all()).results||[]}
+async function setup(req,env){if(!env.BOOTSTRAP_SECRET)return fail("کلید راه‌اندازی اولیه تنظیم نشده است",503);const b=await bodyOf(req);if(b.bootstrap_secret!==env.BOOTSTRAP_SECRET)return fail("کلید راه‌اندازی نامعتبر است",401);const exists=await env.DB.prepare("SELECT COUNT(*) n FROM clinic_users").first();if(exists.n)return fail("راه‌اندازی قبلاً انجام شده است",409);const salt=token();const id=uuid();const password_hash=await hashPassword("admin",salt);await env.DB.prepare("INSERT INTO clinic_users(id,username,password_hash,password_salt,display_name,role,must_change_password) VALUES(?,?,?,?,?,'admin',1)").bind(id,"admin",password_hash,salt,"مدیر کلینیک").run();await audit(env,{id},"system.bootstrap","user",id);return j({ok:true,message:"مدیر اولیه ساخته شد؛ نام کاربری admin و رمز اولیه admin است. پس از ورود رمز را تغییر دهید."},201)}
+async function login(req,env){const b=await bodyOf(req);if(!textOk(b.username,80)||!textOk(b.password,200))return fail("نام کاربری و رمز عبور الزامی است");const u=await env.DB.prepare("SELECT * FROM clinic_users WHERE username=? COLLATE NOCASE AND is_active=1").bind(b.username.trim()).first();if(!u)return fail("نام کاربری یا رمز عبور اشتباه است",401);const h=await hashPassword(b.password,u.password_salt);if(h!==u.password_hash)return fail("نام کاربری یا رمز عبور اشتباه است",401);const t=token(),exp=new Date(Date.now()+8*60*60*1000).toISOString();await env.DB.prepare("INSERT INTO clinic_sessions(id_hash,user_id,expires_at) VALUES(?,?,?)").bind(await sha(t),u.id,exp).run();await audit(env,{id:u.id},"auth.login","user",u.id);return j({ok:true,token:t,user:{id:u.id,username:u.username,display_name:u.display_name,role:u.role,must_change_password:!!u.must_change_password},expires_at:exp})}
+async function passwordChange(req,env,u){const b=await bodyOf(req);if(!textOk(b.new_password,200)||b.new_password.length<12)return fail("رمز جدید باید حداقل ۱۲ نویسه داشته باشد");const row=await env.DB.prepare("SELECT password_hash,password_salt FROM clinic_users WHERE id=?").bind(u.id).first();if(b.current_password){if(await hashPassword(b.current_password,row.password_salt)!==row.password_hash)return fail("رمز فعلی نادرست است",401)}else if(!u.must_change_password)return fail("رمز فعلی الزامی است");const salt=token(),h=await hashPassword(b.new_password,salt);await env.DB.prepare("UPDATE clinic_users SET password_hash=?,password_salt=?,must_change_password=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(h,salt,u.id).run();await audit(env,u,"auth.password_changed","user",u.id);return j({ok:true,message:"رمز عبور تغییر کرد"})}
+async function customers(req,env,u){if(req.method==="GET")return j({ok:true,data:await list(env,"clinic_customers","id,first_name,last_name,phone,created_at","last_name,first_name")});const b=await bodyOf(req);if(!textOk(b.first_name,100)||!textOk(b.last_name,100)||!textOk(b.phone,30))return fail("نام، نام خانوادگی و تلفن الزامی است");const id=uuid();try{await env.DB.prepare("INSERT INTO clinic_customers(id,first_name,last_name,phone) VALUES(?,?,?,?)").bind(id,b.first_name.trim(),b.last_name.trim(),b.phone.trim()).run();await audit(env,u,"customer.created","customer",id);return j({ok:true,data:{id}},201)}catch{return fail("شماره تلفن تکراری است یا اطلاعات معتبر نیست",409)}}
+async function services(req,env,u){if(req.method==="GET")return j({ok:true,data:await list(env,"clinic_services","id,name,description,price_rial,is_active,created_at","name")});const b=await bodyOf(req);if(!textOk(b.name,160)||!intOk(b.price_rial))return fail("نام خدمت و تعرفه ریالی معتبر الزامی است");const id=uuid();await env.DB.prepare("INSERT INTO clinic_services(id,name,description,price_rial) VALUES(?,?,?,?)").bind(id,b.name.trim(),b.description||null,b.price_rial).run();await audit(env,u,"service.created","service",id);return j({ok:true,data:{id}},201)}
+async function providers(req,env,u,type){if(req.method==="GET")return j({ok:true,data:await env.DB.prepare("SELECT id,provider_type,first_name,last_name,phone,default_commission_bp,is_active FROM clinic_providers WHERE provider_type=? ORDER BY last_name,first_name").bind(type).all().then(x=>x.results)});const b=await bodyOf(req);if(!textOk(b.first_name,100)||!textOk(b.last_name,100)||!bp(b.default_commission_bp??0))return fail("اطلاعات ارائه‌دهنده یا درصد کمیسیون نامعتبر است");const id=uuid();await env.DB.prepare("INSERT INTO clinic_providers(id,provider_type,first_name,last_name,phone,default_commission_bp) VALUES(?,?,?,?,?,?)").bind(id,type,b.first_name.trim(),b.last_name.trim(),b.phone||null,b.default_commission_bp??0).run();await audit(env,u,type+".created",type,id);return j({ok:true,data:{id}},201)}
+async function rate(req,env,u){const b=await bodyOf(req);if(!textOk(b.provider_id)||!textOk(b.service_id)||!bp(b.commission_bp))return fail("اطلاعات نرخ کمیسیون نامعتبر است");const id=uuid();await env.DB.prepare("INSERT INTO clinic_provider_service_rates(id,provider_id,service_id,commission_bp) VALUES(?,?,?,?) ON CONFLICT(provider_id,service_id) DO UPDATE SET commission_bp=excluded.commission_bp").bind(id,b.provider_id,b.service_id,b.commission_bp).run();await audit(env,u,"commission.rate_set","provider_service",b.provider_id,{service_id:b.service_id,commission_bp:b.commission_bp});return j({ok:true})}
+function distribute(total,weights){const sum=weights.reduce((a,b)=>a+b,0);if(!total)return weights.map(()=>0);if(!sum)throw Error("مبنای تقسیم تخفیف صفر است");const out=weights.map(w=>Math.floor(total*w/sum));let left=total-out.reduce((a,b)=>a+b,0);for(let i=0;left>0;i=(i+1)%out.length){if(weights[i]>0){out[i]++;left--}}return out}
+async function invoice(req,env,u){const b=await bodyOf(req);if(!textOk(b.customer_id)||!dateOk(b.invoice_date)||!Array.isArray(b.items)||!b.items.length||b.items.length>50||!intOk(b.invoice_discount_rial??0))return fail("اطلاعات فاکتور نامعتبر است");if(!textOk(b.idempotency_key,100))return fail("شناسه یکتای درخواست الزامی است");const prior=await env.DB.prepare("SELECT entity_id FROM clinic_sync_receipts WHERE idempotency_key=?").bind(b.idempotency_key).first();if(prior)return j({ok:true,data:{id:prior.entity_id,replayed:true}});const customer=await env.DB.prepare("SELECT id FROM clinic_customers WHERE id=?").bind(b.customer_id).first();if(!customer)return fail("مشتری پیدا نشد",404);
+const prepared=[];let gross=0,rowDiscount=0;
+for(const [i,x] of b.items.entries()){if(!textOk(x.service_id)||!intOk(x.quantity,1,1000)||!bp(x.row_discount_bp??0))return fail("ردیف فاکتور نامعتبر است");const s=await env.DB.prepare("SELECT * FROM clinic_services WHERE id=? AND is_active=1").bind(x.service_id).first();if(!s)return fail("خدمت فعال پیدا نشد",404);const rg=s.price_rial*x.quantity;if(!Number.isSafeInteger(rg))return fail("مبلغ ردیف بیش از حد مجاز است");const rd=Math.floor(rg*(x.row_discount_bp??0)/10000);const net=rg-rd;gross+=rg;rowDiscount+=rd;const doctor=x.doctor_id?await env.DB.prepare("SELECT * FROM clinic_providers WHERE id=? AND provider_type='doctor' AND is_active=1").bind(x.doctor_id).first():null;const operator=x.operator_id?await env.DB.prepare("SELECT * FROM clinic_providers WHERE id=? AND provider_type='operator' AND is_active=1").bind(x.operator_id).first():null;if(x.doctor_id&&!doctor||x.operator_id&&!operator)return fail("پزشک یا اپراتور انتخاب‌شده معتبر نیست");const dr=doctor?await env.DB.prepare("SELECT commission_bp FROM clinic_provider_service_rates WHERE provider_id=? AND service_id=?").bind(doctor.id,s.id).first():null;const or=operator?await env.DB.prepare("SELECT commission_bp FROM clinic_provider_service_rates WHERE provider_id=? AND service_id=?").bind(operator.id,s.id).first():null;prepared.push({i,s,doctor,operator,dbp:dr?.commission_bp??doctor?.default_commission_bp??0,obp:or?.commission_bp??operator?.default_commission_bp??0,rg,rd,net})}
+if(!Number.isSafeInteger(gross)||!Number.isSafeInteger(rowDiscount)||b.invoice_discount_rial>gross-rowDiscount)return fail("مبلغ تخفیف کلی از مانده فاکتور بیشتر است");const weights=prepared.map(x=>x.net);const shares=distribute(b.invoice_discount_rial,weights);const payable=gross-rowDiscount-b.invoice_discount_rial;const fy=b.invoice_date.slice(0,4);const seq=await env.DB.prepare("INSERT INTO clinic_invoice_sequences(fiscal_year,next_value) VALUES(?,1) ON CONFLICT(fiscal_year) DO UPDATE SET next_value=next_value+1 RETURNING next_value").bind(fy).first();const no=fy+"-"+String(seq.next_value).padStart(6,"0");const id=uuid();const statements=[env.DB.prepare("INSERT INTO clinic_invoices(id,invoice_no,customer_id,invoice_date,gross_rial,row_discount_rial,invoice_discount_rial,payable_rial,idempotency_key,created_by) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(id,no,b.customer_id,b.invoice_date,gross,rowDiscount,b.invoice_discount_rial,payable,b.idempotency_key,u.id)];
+prepared.forEach((x,i)=>{const net=x.net-shares[i];const dc=Math.floor(net*x.dbp/10000),oc=Math.floor(net*x.obp/10000);statements.push(env.DB.prepare("INSERT INTO clinic_invoice_items(id,invoice_id,line_no,service_id,service_name_snapshot,doctor_id,doctor_name_snapshot,operator_id,operator_name_snapshot,quantity,unit_price_rial,row_discount_bp,row_gross_rial,row_discount_rial,invoice_discount_share_rial,net_rial,doctor_commission_bp,doctor_commission_rial,operator_commission_bp,operator_commission_rial) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(uuid(),id,i+1,x.s.id,x.s.name,x.doctor?.id||null,x.doctor?(x.doctor.first_name+" "+x.doctor.last_name):null,x.operator?.id||null,x.operator?(x.operator.first_name+" "+x.operator.last_name):null,x.quantity,x.s.price_rial,b.items[i].row_discount_bp??0,x.rg,x.rd,shares[i],net,x.dbp,dc,x.obp,oc))});
+statements.push(env.DB.prepare("INSERT INTO clinic_sync_receipts(idempotency_key,entity_type,entity_id) VALUES(?,?,?)").bind(b.idempotency_key,"invoice",id));statements.push(env.DB.prepare("INSERT INTO audit_log(id,actor_user_id,action,entity_type,entity_id,details_json) VALUES(?,?,?,?,?,?)").bind(uuid(),u.id,"invoice.created","invoice",id,JSON.stringify({invoice_no:no,payable_rial:payable})));
+await env.DB.batch(statements);return j({ok:true,data:{id,invoice_no:no,gross_rial:gross,row_discount_rial:rowDiscount,invoice_discount_rial:b.invoice_discount_rial,payable_rial:payable}},201)}
+async function expense(req,env,u){if(req.method==="GET")return j({ok:true,data:await list(env,"clinic_expenses","id,title,amount_rial,expense_date,description,created_by,created_at","expense_date DESC")});const b=await bodyOf(req);if(!textOk(b.title,200)||!intOk(b.amount_rial,1)||!dateOk(b.expense_date))return fail("عنوان، مبلغ و تاریخ هزینه الزامی است");const id=uuid();await env.DB.prepare("INSERT INTO clinic_expenses(id,title,amount_rial,expense_date,description,created_by) VALUES(?,?,?,?,?,?)").bind(id,b.title.trim(),b.amount_rial,b.expense_date,b.description||null,u.id).run();await audit(env,u,"expense.created","expense",id);return j({ok:true,data:{id}},201)}
+async function dashboard(url,env){const from=url.searchParams.get("from"),to=url.searchParams.get("to");if(from&&!dateOk(from)||to&&!dateOk(to)||from&&to&&from>to)return fail("بازه تاریخ نامعتبر است");const a=await env.DB.prepare("SELECT COALESCE(SUM(payable_rial),0) revenue,(SELECT COALESCE(SUM(amount_rial),0) FROM clinic_expenses WHERE (? IS NULL OR expense_date>=?) AND (? IS NULL OR expense_date<=?)) expenses,(SELECT COALESCE(SUM(doctor_commission_rial),0) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) doctor_commission,(SELECT COALESCE(SUM(operator_commission_rial),0) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) operator_commission,(SELECT COUNT(*) FROM clinic_customers WHERE (? IS NULL OR substr(created_at,1,10)>=?) AND (? IS NULL OR substr(created_at,1,10)<=?)) customers,(SELECT COUNT(*) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) services,(SELECT COUNT(*) FROM clinic_invoices WHERE (? IS NULL OR invoice_date>=?) AND (? IS NULL OR invoice_date<=?)) invoices FROM clinic_invoices WHERE (? IS NULL OR invoice_date>=?) AND (? IS NULL OR invoice_date<=?)").bind(from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to).first();return j({ok:true,data:{...a,net_profit_rial:a.revenue-a.expenses}})}
+async function reportCommission(url,env,type){const from=url.searchParams.get("from"),to=url.searchParams.get("to");const col=type==="doctor"?"doctor":"operator";return env.DB.prepare("SELECT "+col+"_id provider_id,"+col+"_name_snapshot provider_name,SUM("+col+"_commission_rial) commission_rial,COUNT(*) service_count FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE "+col+"_id IS NOT NULL AND (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?) GROUP BY "+col+"_id,"+col+"_name_snapshot ORDER BY commission_rial DESC").bind(from,from,to,to).all().then(x=>j({ok:true,data:x.results}))}
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==="/api/health")return j({ok:true,application:"White Rose Clinic",version:"1.0",database:!!env.DB});if(!url.pathname.startsWith("/api/"))return env.ASSETS?env.ASSETS.fetch(req):new Response("Not found",{status:404});if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type,authorization"}});try{
+if(url.pathname==="/api/setup"&&req.method==="POST")return await setup(req,env);
+if(url.pathname==="/api/auth/login"&&req.method==="POST")return await login(req,env);
+const perm=url.pathname==="/api/auth/password"?"password.change":url.pathname.startsWith("/api/admin/")?"admin":url.pathname==="/api/dashboard"?"financial.reports":null;
+const gate=await need(req,env,perm);if(gate.response)return gate.response;const u=gate.user;
+if(url.pathname==="/api/auth/logout"){await env.DB.prepare("DELETE FROM clinic_sessions WHERE id_hash=?").bind(u.id_hash).run();return j({ok:true})}
+if(url.pathname==="/api/auth/password"&&req.method==="POST")return await passwordChange(req,env,u);
+if(url.pathname==="/api/customers")return await customers(req,env,u);
+if(url.pathname==="/api/services")return await services(req,env,u);
+if(url.pathname==="/api/doctors")return await providers(req,env,u,"doctor");
+if(url.pathname==="/api/operators")return await providers(req,env,u,"operator");
+if(url.pathname==="/api/commission-rates"&&req.method==="POST")return await rate(req,env,u);
+if(url.pathname==="/api/invoices"&&req.method==="POST")return await invoice(req,env,u);
+if(url.pathname==="/api/expenses")return await expense(req,env,u);
+if(url.pathname==="/api/dashboard"&&req.method==="GET")return await dashboard(url,env);
+if(url.pathname==="/api/admin/commissions/doctors")return await reportCommission(url,env,"doctor");
+if(url.pathname==="/api/admin/commissions/operators")return await reportCommission(url,env,"operator");
+return fail("مسیر پیدا نشد",404)
+}catch(e){return fail("خطای سرور: "+(e?.message||"نامشخص"),500)}}};
