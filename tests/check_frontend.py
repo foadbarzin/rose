@@ -36,3 +36,28 @@ assert "data:image/webp;base64," in html, "Official clinic logo must be embedded
 
 assert "toPersianDigits" in html, "Persian digit localization must be present"
 assert "enablePersianDigits" in html, "Persian digit observer must be enabled"
+
+# Navigation regression checks: every menu item must have a matching panel,
+# and menu clicks must use the direct handler contract used by this UI.
+nav_buttons = re.findall(r'<button class="tab[^"]*" data-tab="([^"]+)"', html)
+panel_ids = re.findall(r'<(?:section|div) class="panel[^"]*" id="panel-([^"]+)"', html)
+assert nav_buttons, "No sidebar navigation buttons found"
+assert len(nav_buttons) == len(set(nav_buttons)), "Duplicate sidebar navigation targets"
+assert set(nav_buttons) == set(panel_ids), (
+    f"Menu/panel mismatch: menu={sorted(nav_buttons)}, panels={sorted(panel_ids)}"
+)
+assert html.count('class="panel active"') == 1, "Exactly one workspace panel must be active initially"
+assert 'button.onclick=()=>showTab(button.dataset.tab)' in html, (
+    "Each menu button must receive a direct click handler"
+)
+assert 'document.querySelectorAll(".workspace .panel").forEach(panel=>' in html, (
+    "showTab must switch visibility through the panel active class"
+)
+assert 'panel.classList.toggle("active",panel.id==="panel-"+name)' in html, (
+    "showTab must activate only the selected panel"
+)
+assert 'addEventListener("click",event=>{const button=event.target.closest("button[data-tab]")' not in html, (
+    "Fragile delegated navigation handler must not return"
+)
+assert 'id="navigation-regression-v111"' in html, "Navigation regression CSS missing"
+print(f"Navigation regression checks: OK ({len(nav_buttons)} menu items mapped to panels)")
