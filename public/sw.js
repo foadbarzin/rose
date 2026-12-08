@@ -1,4 +1,4 @@
-const CACHE_NAME = "white-rose-shell-v2";
+const CACHE_NAME = "white-rose-shell-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
