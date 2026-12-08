@@ -1,50 +1,101 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10231f">
-  <title>Rose Finance | مدیریت مالی</title>
-  <style>
-    :root{font-family:Tahoma,Arial,sans-serif;color:#17231f;background:#f4f6f4;font-synthesis:none}
-    *{box-sizing:border-box}body{margin:0}header{background:#10231f;color:#fff;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:16px}
-    .brand{font-size:21px;font-weight:700}.sub{font-size:12px;color:#b9c9c1;margin-top:7px}
-    main{max-width:1120px;margin:34px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
-    h1{font-size:24px;margin:0 0 8px}.muted{color:#68756f;font-size:13px}.pill{background:#e3eee8;color:#276248;border-radius:30px;padding:8px 12px;font-size:12px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid #e5eae6;border-radius:14px;padding:20px;box-shadow:0 4px 16px #14251b08}
-    .label{font-size:13px;color:#68756f}.value{font-size:23px;font-weight:700;margin-top:12px}.unit{font-size:12px;color:#68756f;font-weight:400}
-    section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h2{font-size:17px;margin:0}
-    .notice{line-height:2.1;color:#52635a;font-size:13px;background:#f8faf8;border:1px dashed #cbd7cf;border-radius:12px;padding:18px}
-    footer{text-align:center;color:#87928c;font-size:11px;padding:30px}
-    @media(max-width:700px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.value{font-size:21px}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10231f">
+<title>Rose Finance | مدیریت مالی</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#1d2a24;background:#f3f6f4;font-synthesis:none}*{box-sizing:border-box}body{margin:0}header{background:#10231f;color:#fff;padding:18px max(4vw,18px);display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;color:#c2d0c8;margin-top:6px}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}.status{font-size:12px;background:#e5eee8;color:#315e48;border-radius:30px;padding:8px 12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.tab{background:#e5ebe7;color:#34483d}.tab.active,button.primary{background:#173e30;color:#fff}.tab:focus,button:focus,input:focus,select:focus{outline:2px solid #6a9d7e;outline-offset:1px}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#fff;border:1px solid #e2e9e4;border-radius:13px;padding:17px;margin-bottom:14px}.card h2{font-size:16px;margin:0 0 15px}.muted{color:#748078;font-size:12px;line-height:1.9}.metric{font-size:21px;font-weight:bold;margin-top:8px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;min-width:0}.field label{font-size:12px;color:#58665e}input,select{width:100%;min-width:0;border:1px solid #d6dfd9;border-radius:8px;padding:10px;background:#fff;color:#1d2a24;font:inherit;font-size:13px}button.secondary{background:#e9efeb;color:#284b38}button.danger{background:#fae9e7;color:#8c3029}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:right;padding:11px 9px;border-bottom:1px solid #edf0ed;white-space:nowrap}th{color:#65736a;font-weight:normal;background:#f8faf8}.line{display:grid;grid-template-columns:minmax(170px,2fr) 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:9px}.line button{padding:9px}.notice{background:#fff8e7;border:1px solid #f0dfb6;color:#76551a;padding:12px;border-radius:10px;font-size:12px;line-height:2;margin-bottom:14px}.empty{color:#89938d;text-align:center;padding:22px;font-size:13px}.hidden{display:none!important}footer{text-align:center;padding:28px;color:#88948d;font-size:11px}@media(max-width:760px){.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.line{grid-template-columns:1fr 1fr}.line .account{grid-column:1/-1}.line button{grid-column:1/-1}.bar{align-items:flex-start}header{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
-  <header>
-    <div><div class="brand">Rose Finance</div><div class="sub">سامانه مدیریت مالی و حسابداری</div></div>
-    <div class="pill">واحد پول: ریال</div>
-  </header>
-  <main>
-    <div class="top">
-      <div><h1>داشبورد مالی</h1><div class="muted">نمای کلی وضعیت سامانه</div></div>
-      <div id="status" class="pill">در حال بررسی اتصال…</div>
-    </div>
-    <div class="grid">
-      <div class="card"><div class="label">موجودی کل</div><div class="value">— <span class="unit">ریال</span></div></div>
-      <div class="card"><div class="label">دریافتی‌ها</div><div class="value">— <span class="unit">ریال</span></div></div>
-      <div class="card"><div class="label">پرداختی‌ها</div><div class="value">— <span class="unit">ریال</span></div></div>
-    </div>
-    <section>
-      <div class="section-head"><h2>اسناد اخیر</h2><span class="muted">به‌زودی</span></div>
-      <div class="notice">ساختار اولیه سامانه ایجاد شده است. اتصال پایگاه داده، احراز هویت و ثبت اسناد در مراحل بعدی فعال می‌شوند. تا پیش از تکمیل این بخش‌ها، هیچ اطلاعات مالی واقعی وارد نکنید.</div>
-    </section>
-  </main>
-  <footer>Rose Finance · نسخه 0.1.0</footer>
-  <script>
-    fetch("/api/health").then(r=>r.json()).then(data=>{
-      const el=document.getElementById("status");
-      el.textContent=data.database==="connected"?"سرویس و پایگاه داده متصل":"سرویس فعال · پایگاه داده نیازمند تنظیم";
-    }).catch(()=>{document.getElementById("status").textContent="اتصال سرویس برقرار نشد"});
-  </script>
-</body>
-</html>
+<header><div><div class="brand">Rose Finance</div><div class="sub">سامانه مدیریت مالی و حسابداری</div></div><div class="sub">واحد پول: ریال · تقویم: شمسی</div></header>
+<main class="wrap">
+<div class="bar"><div><h1 style="font-size:23px;margin:0 0 6px">داشبورد مالی</h1><div class="muted">مدیریت حساب‌ها، اسناد و گزارش‌ها</div></div><div id="status" class="status">اتصال برقرار نشده</div></div>
+<div class="notice"><b>نسخه توسعه‌ای:</b> این نسخه برای آزمون فنی است. تا راه‌اندازی احراز هویت چندکاربره، پشتیبان‌گیری و بررسی امنیتی، اطلاعات مالی حساس یا واقعی وارد نکنید. کلید دسترسی فقط تا پایان نشست مرورگر نگهداری می‌شود.</div>
+<section class="card" id="connectCard"><h2>اتصال مدیر سامانه</h2><div class="formgrid"><div class="field"><label for="apiToken">کلید دسترسی سرور</label><input id="apiToken" type="password" autocomplete="off" placeholder="کلید تنظیم‌شده در Cloudflare Worker"></div><div class="field" style="justify-content:end"><button class="primary" id="connectBtn">اتصال و بارگذاری اطلاعات</button></div></div><div class="muted">کلید با دستور <code>wrangler secret put ROSE_API_TOKEN</code> در محیط سرور تنظیم می‌شود. آن را در کد یا GitHub قرار ندهید.</div></section>
+<div id="app" class="hidden">
+<nav class="tabs" aria-label="بخش‌های سامانه"><button class="tab active" data-tab="overview">نمای کلی</button><button class="tab" data-tab="accounts">سرفصل حساب‌ها</button><button class="tab" data-tab="journal">ثبت سند</button><button class="tab" data-tab="reports">گزارش تراز آزمایشی</button></nav>
+<section class="panel active" id="panel-overview">
+<div class="grid"><div class="card"><div class="muted">تعداد حساب‌های تعریف‌شده</div><div class="metric" id="metricAccounts">۰</div></div><div class="card"><div class="muted">تعداد اسناد ثبت‌شده</div><div class="metric" id="metricJournals">۰</div></div><div class="card"><div class="muted">وضعیت اتصال پایگاه داده</div><div class="metric" id="metricDb">—</div></div></div>
+<div class="card"><h2>آخرین اسناد</h2><div class="tablewrap"><table><thead><tr><th>شماره سند</th><th>تاریخ</th><th>شرح</th><th>جمع بدهکار (ریال)</th><th>جمع بستانکار (ریال)</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty">هنوز سندی ثبت نشده است.</td></tr></tbody></table></div></div>
+</section>
+<section class="panel" id="panel-accounts">
+<div class="card"><h2>تعریف حساب جدید</h2><form id="accountForm"><div class="formgrid"><div class="field"><label for="accountName">نام حساب</label><input id="accountName" maxlength="120" required placeholder="مثلاً حساب بانکی"></div><div class="field"><label for="accountType">ماهیت حساب</label><select id="accountType"><option value="asset">دارایی</option><option value="liability">بدهی</option><option value="equity">حقوق مالکانه</option><option value="income">درآمد</option><option value="expense">هزینه</option></select></div><div class="field"><label for="accountParent">حساب مادر (اختیاری)</label><select id="accountParent"><option value="">حساب کل / ریشه</option></select></div></div><div class="muted">کد حساب به‌صورت خودکار ساخته می‌شود. ساختار حداکثر سه سطح دارد و حساب دارای زیرمجموعه مستقیماً در سند قابل ثبت نیست.</div><div class="actions"><button class="primary" type="submit">ثبت حساب</button></div></form></div>
+<div class="card"><h2>فهرست حساب‌ها</h2><div class="tablewrap"><table><thead><tr><th>کد</th><th>نام حساب</th><th>ماهیت</th><th>حساب مادر</th><th>زیرحساب</th></tr></thead><tbody id="accountRows"><tr><td colspan="5" class="empty">حسابی تعریف نشده است.</td></tr></tbody></table></div></div>
+</section>
+<section class="panel" id="panel-journal">
+<div class="card"><h2>ثبت سند حسابداری</h2><form id="journalForm"><div class="formgrid"><div class="field"><label for="entryDate">تاریخ شمسی (مثلاً ۱۴۰۵/۰۹/۱۷)</label><input id="entryDate" inputmode="numeric" placeholder="1405/09/17" required pattern="14[0-9]{2}/(0[1-6]|0[7-9]|1[0-2])/[0-3][0-9]"></div><div class="field"><label for="fiscalYear">سال مالی شمسی</label><input id="fiscalYear" inputmode="numeric" maxlength="4" placeholder="1405" required pattern="14[0-9]{2}"></div></div><div class="field"><label for="entryDescription">شرح سند</label><input id="entryDescription" maxlength="500" required placeholder="شرح کامل رویداد مالی"></div><h2 style="margin-top:20px">ردیف‌های سند</h2><div id="journalLines"></div><div class="actions"><button class="secondary" type="button" id="addLine">افزودن ردیف</button></div><div class="muted" style="margin:12px 0">مبالغ به ریال و عدد صحیح وارد شوند. جمع بدهکار و بستانکار باید برابر باشد.</div><div class="actions"><button class="primary" type="submit">ثبت قطعی سند</button></div></form></div>
+</section>
+<section class="panel" id="panel-reports">
+<div class="card"><h2>تراز آزمایشی</h2><div class="formgrid"><div class="field"><label for="reportFrom">از تاریخ میلادی (اختیاری، YYYY-MM-DD)</label><input id="reportFrom" placeholder="2026-03-21"></div><div class="field"><label for="reportTo">تا تاریخ میلادی (اختیاری، YYYY-MM-DD)</label><input id="reportTo" placeholder="2027-03-20"></div></div><div class="actions"><button class="primary" id="loadReport">تهیه گزارش</button></div><div id="reportStatus" class="muted" style="margin:12px 0"></div><div class="tablewrap"><table><thead><tr><th>کد</th><th>حساب</th><th>بدهکار (ریال)</th><th>بستانکار (ریال)</th><th>مانده خالص (ریال)</th></tr></thead><tbody id="reportRows"><tr><td colspan="5" class="empty">برای تهیه گزارش کلیک کنید.</td></tr></tbody></table></div></div>
+</section>
+</div>
+</main>
+<footer>Rose Finance · نسخه 0.2.0 · توسعه‌یافته توسط FoBa</footer>
+<script>
+const $=id=>document.getElementById(id);
+let token="",accounts=[],journals=[];
+const typeFa={asset:"دارایی",liability:"بدهی",equity:"حقوق مالکانه",income:"درآمد",expense:"هزینه"};
+const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
+function setStatus(text,good=false){$("status").textContent=text;$("status").style.background=good?"#e5eee8":"#f5e9e7";$("status").style.color=good?"#315e48":"#8a3931"}
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{"content-type":"application/json","authorization":"Bearer "+token,...(options.headers||{})}});let data={};try{data=await response.json()}catch{}if(!response.ok||data.ok===false)throw new Error(data.message||"خطا در ارتباط با سرور");return data}
+function jalaliToGregorian(jy,jm,jd){
+ jy=Number(jy);jm=Number(jm);jd=Number(jd);
+ if(!Number.isInteger(jy)||jy<1400||jy>1499||!Number.isInteger(jm)||jm<1||jm>12||!Number.isInteger(jd)||jd<1||jd>(jm<=6?31:jm<=11?30:30))throw new Error("تاریخ شمسی نامعتبر است.");
+ let y=jy-979,m=jm-1,d=jd-1;
+ let jdn=365*y+Math.floor(y/33)*8+Math.floor((y%33+3)/4);
+ for(let i=0;i<m;i++)jdn+=i<6?31:30;
+ jdn+=d;
+ let gdn=jdn+79,gy=1600+400*Math.floor(gdn/146097);gdn%=146097;
+ let leap=true;
+ if(gdn>=36525){gdn--;gy+=100*Math.floor(gdn/36524);gdn%=36524;if(gdn>=365)gdn++}
+ gy+=4*Math.floor(gdn/1461);gdn%=1461;
+ if(gdn>=366){leap=false;gdn--;gy+=Math.floor(gdn/365);gdn%=365}
+ const days=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];let gm=1;
+ while(gm<=12&&gdn>=days[gm]){gdn-=days[gm];gm++}
+ const gd=gdn+1;return gy+"-"+String(gm).padStart(2,"0")+"-"+String(gd).padStart(2,"0")
+}
+function addLine(){
+ const row=document.createElement("div");row.className="line";
+ row.innerHTML='<div class="field account"><label>حساب</label><select class="lineAccount" required><option value="">انتخاب حساب تفصیلی</option></select></div><div class="field"><label>بدهکار (ریال)</label><input class="lineDebit" type="number" min="0" step="1" value="0" required></div><div class="field"><label>بستانکار (ریال)</label><input class="lineCredit" type="number" min="0" step="1" value="0" required></div><button type="button" class="danger removeLine">حذف</button>';
+ row.querySelector(".removeLine").addEventListener("click",()=>{if($("journalLines").children.length>2)row.remove();else alert("سند حداقل به دو ردیف نیاز دارد.")});
+ $("journalLines").appendChild(row);fillLineSelect(row.querySelector("select"));
+}
+function fillLineSelect(select){const current=select.value;select.innerHTML='<option value="">انتخاب حساب تفصیلی</option>'+accounts.filter(a=>a.is_active&&Number(a.child_count)===0).map(a=>'<option value="'+a.id+'">'+a.code+" - "+escapeHtml(a.name)+'</option>').join("");select.value=current}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadAccounts(){
+ const r=await api("/api/accounts");accounts=r.data||[];
+ $("accountRows").innerHTML=accounts.length?accounts.map(a=>{const p=accounts.find(x=>x.id===a.parent_id);return "<tr><td>"+a.code+"</td><td>"+escapeHtml(a.name)+"</td><td>"+typeFa[a.account_type]+"</td><td>"+(p?escapeHtml(p.name):"—")+"</td><td>"+money(a.child_count)+"</td></tr>"}).join(""):'<tr><td colspan="5" class="empty">هنوز حسابی تعریف نشده است.</td></tr>';
+ $("metricAccounts").textContent=money(accounts.length);
+ $("accountParent").innerHTML='<option value="">حساب کل / ریشه</option>'+accounts.filter(a=>a.is_active&&Number(a.child_count)<1).map(a=>'<option value="'+a.id+'">'+a.code+" - "+escapeHtml(a.name)+'</option>').join("");
+ document.querySelectorAll(".lineAccount").forEach(fillLineSelect)
+}
+async function loadJournals(){
+ const r=await api("/api/journals?limit=10");journals=r.data||[];$("metricJournals").textContent=money(journals.length);
+ $("recentRows").innerHTML=journals.length?journals.map(j=>"<tr><td>"+j.document_no+"</td><td>"+j.entry_date+"</td><td>"+escapeHtml(j.description)+"</td><td>"+money(j.total_debit)+"</td><td>"+money(j.total_credit)+"</td></tr>").join(""):'<tr><td colspan="5" class="empty">هنوز سندی ثبت نشده است.</td></tr>'
+}
+async function connect(){
+ token=$("apiToken").value.trim();if(!token){setStatus("کلید دسترسی را وارد کنید");return}
+ try{const h=await fetch("/api/health").then(r=>r.json());if(!h.ok)throw new Error("سرویس در دسترس نیست");await loadAccounts();await loadJournals();$("metricDb").textContent=h.database==="connected"?"متصل":"نامشخص";$("app").classList.remove("hidden");$("connectCard").classList.add("hidden");sessionStorage.setItem("rose_token",token);setStatus("اتصال موفق",true)}
+ catch(e){token="";setStatus(e.message);alert(e.message)}
+}
+$("connectBtn").addEventListener("click",connect);
+$("accountForm").addEventListener("submit",async e=>{e.preventDefault();try{const body={name:$("accountName").value,account_type:$("accountType").value,parent_id:$("accountParent").value||null};const r=await api("/api/accounts",{method:"POST",body:JSON.stringify(body)});alert("حساب با کد "+r.data.code+" ثبت شد.");$("accountForm").reset();await loadAccounts()}catch(err){alert(err.message)}});
+$("addLine").addEventListener("click",()=>{if($("journalLines").children.length<100)addLine()});
+$("journalForm").addEventListener("submit",async e=>{
+ e.preventDefault();try{
+ const date=$("entryDate").value.trim().replaceAll("-","/");const parts=date.split("/");if(parts.length!==3)throw new Error("تاریخ را به شکل ۱۴۰۵/۰۹/۱۷ وارد کنید.");
+ const iso=jalaliToGregorian(parts[0],parts[1],parts[2]);const fiscalYear=$("fiscalYear").value.trim();
+ const lines=[...document.querySelectorAll("#journalLines .line")].map(row=>({account_id:row.querySelector(".lineAccount").value,debit_rial:Number(row.querySelector(".lineDebit").value),credit_rial:Number(row.querySelector(".lineCredit").value)}));
+ const r=await api("/api/journals",{method:"POST",body:JSON.stringify({entry_date:iso,fiscal_year:fiscalYear,description:$("entryDescription").value,lines})});
+ alert("سند "+r.data.document_no+" با موفقیت ثبت شد.");$("journalForm").reset();$("journalLines").innerHTML="";addLine();addLine();await loadJournals()
+ }catch(err){alert(err.message)}
+});
+$("loadReport").addEventListener("click",async()=>{try{const q=new URLSearchParams();if($("reportFrom").value)q.set("from",$("reportFrom").value);if($("reportTo").value)q.set("to",$("reportTo").value);const r=await api("/api/reports/trial-balance?"+q.toString());$("reportRows").innerHTML=r.data.length?r.data.map(a=>"<tr><td>"+a.code+"</td><td>"+escapeHtml(a.name)+"</td><td>"+money(a.debit_rial)+"</td><td>"+money(a.credit_rial)+"</td><td>"+money(a.balance_rial)+"</td></tr>").join(""):'<tr><td colspan="5" class="empty">اطلاعاتی برای نمایش وجود ندارد.</td></tr>';$("reportStatus").textContent="جمع بدهکار: "+money(r.totals.debit_rial)+" ریال · جمع بستانکار: "+money(r.totals.credit_rial)+" ریال · "+(r.balanced?"تراز است":"عدم توازن؛ نیازمند بررسی") }catch(e){$("reportStatus").textContent=e.message}});
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id==="panel-"+btn.dataset.tab))}));
+$("fiscalYear").value=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric"}).format(new Date()).replace(/[^0-9]/g,"").slice(0,4);
+$("entryDate").value=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).replaceAll("-","/");
+addLine();addLine();
+const saved=sessionStorage.getItem("rose_token");if(saved){$("apiToken").value=saved;connect()}
+</script>
+</body></html>
