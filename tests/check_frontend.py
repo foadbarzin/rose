@@ -1,3 +1,4 @@
+import json
 import re
 import subprocess
 import tempfile
@@ -14,6 +15,13 @@ try:
     subprocess.run(["node", "--check", path], check=True)
 finally:
     Path(path).unlink(missing_ok=True)
+
+manifest = json.loads((root / "public" / "manifest.webmanifest").read_text(encoding="utf-8"))
+assert manifest["name"] == "White Rose Clinic"
+sw_path = root / "public" / "sw.js"
+subprocess.run(["node", "--check", str(sw_path)], check=True)
+sw = sw_path.read_text(encoding="utf-8")
+assert 'url.pathname.startsWith("/api/")' in sw, "Private API responses must not be cached"
 
 required_ids = ["loginView", "appView", "customerForm", "serviceForm", "doctorForm",
                 "operatorForm", "invoiceForm", "expenseForm", "userForm", "passwordForm"]
