@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
   if (start < 0 || end < 0) throw new Error("Cannot locate production showTab() function");
   const showTabSource = html.slice(start, end);
 
-  const fixture = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, "");
+  const fixture = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
