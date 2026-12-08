@@ -28,3 +28,8 @@ required_ids = ["loginView", "setupPanel", "setupBtn", "appView", "customerForm"
 for element_id in required_ids:
     assert f'id="{element_id}"' in html, f"Missing UI element: {element_id}"
 print("Frontend JavaScript syntax and core UI structure: OK")
+
+assert "initJalaliDatePickers" in html, "Jalali date picker must be present"
+assert "jalaliToIso" in html, "Jalali date conversion must be present"
+assert 'type="date"' not in html, "Native Gregorian date inputs are not allowed"
+assert "data:image/webp;base64," in html, "Official clinic logo must be embedded"
