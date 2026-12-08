@@ -63,3 +63,20 @@ try:
 except sqlite3.IntegrityError:
     pass
 print("PASS: appointment overlap prevention and extended clinic modules")
+
+# Payment guard must reject amounts above the invoice balance.
+try:
+    db.execute("INSERT INTO clinic_payments(id,invoice_id,amount_rial,method,paid_at) VALUES ('p1','i1',100001,'cash','2026-12-09T10:00:00Z')")
+    raise AssertionError("Overpayment accepted")
+except sqlite3.IntegrityError:
+    pass
+# Inventory guard must reject consumption above the received batch quantity.
+db.execute("INSERT INTO clinic_inventory_items(id,name,unit) VALUES ('item1','Filler','ml')")
+db.execute("INSERT INTO clinic_inventory_batches(id,item_id,batch_number,received_date,quantity_received) VALUES ('batch1','item1','LOT-1','2026-12-08',5)")
+db.execute("INSERT INTO clinic_inventory_movements(id,batch_id,movement_type,quantity) VALUES ('move1','batch1','receipt',5)")
+try:
+    db.execute("INSERT INTO clinic_inventory_movements(id,batch_id,movement_type,quantity) VALUES ('move2','batch1','consumption',6)")
+    raise AssertionError("Negative inventory accepted")
+except sqlite3.IntegrityError:
+    pass
+print("PASS: inventory and payment database integrity guards")
