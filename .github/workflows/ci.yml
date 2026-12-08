@@ -21,5 +21,11 @@ jobs:
         run: node --check src/index.js
       - name: Validate frontend JavaScript and core UI
         run: python tests/check_frontend.py
+      - name: Install Chromium browser for navigation regression tests
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test every navigation menu in Chromium
+        run: node tests/navigation.browser.cjs
       - name: Validate White Rose Clinic schema and invariants
         run: python tests/check_clinic_schema.py
