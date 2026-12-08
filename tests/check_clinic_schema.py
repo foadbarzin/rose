@@ -12,7 +12,7 @@ required = {
     "clinic_users", "clinic_sessions", "clinic_login_attempts", "clinic_audit_log", "clinic_customers", "clinic_services",
     "clinic_providers", "clinic_provider_service_rates", "clinic_invoices",
     "clinic_invoice_items", "clinic_expenses", "clinic_invoice_sequences",
-    "clinic_sync_receipts"
+    "clinic_sync_receipts", "clinic_rooms", "clinic_equipment", "clinic_appointments", "clinic_medical_profiles", "clinic_clinical_notes", "clinic_consents", "clinic_treatment_plans", "clinic_treatment_sessions", "clinic_suppliers", "clinic_inventory_items", "clinic_inventory_batches", "clinic_inventory_movements", "clinic_payments", "clinic_customer_files", "clinic_message_preferences", "clinic_message_log"
 }
 assert required <= tables, required - tables
 legacy = {"users", "accounts", "transactions", "audit_log", "account_code_sequences", "document_sequences", "journal_entries", "journal_lines"}
@@ -53,3 +53,30 @@ except sqlite3.IntegrityError:
 summary = db.execute("SELECT revenue_rial,expenses_rial,doctor_commission_rial,operator_commission_rial FROM clinic_admin_financial_summary").fetchone()
 assert summary == (100000,0,15000,5000), summary
 print("PASS: clinic schema, unique customers, provider rates, immutable invoice lines, financial summary")
+
+# Appointment scheduling must reject overlapping reservations for the same provider/resource.
+db.execute("INSERT INTO clinic_rooms(id,name) VALUES ('room1','Room 1')")
+db.execute("INSERT INTO clinic_appointments(id,customer_id,service_id,doctor_id,room_id,starts_at,ends_at) VALUES ('a1','c1','s1','d1','room1','2026-12-09T09:00:00Z','2026-12-09T10:00:00Z')")
+try:
+    db.execute("INSERT INTO clinic_appointments(id,customer_id,service_id,doctor_id,room_id,starts_at,ends_at) VALUES ('a2','c1','s1','d1','room1','2026-12-09T09:30:00Z','2026-12-09T10:30:00Z')")
+    raise AssertionError("Overlapping appointment accepted")
+except sqlite3.IntegrityError:
+    pass
+print("PASS: appointment overlap prevention and extended clinic modules")
+
+# Payment guard must reject amounts above the invoice balance.
+try:
+    db.execute("INSERT INTO clinic_payments(id,invoice_id,amount_rial,method,paid_at) VALUES ('p1','i1',100001,'cash','2026-12-09T10:00:00Z')")
+    raise AssertionError("Overpayment accepted")
+except sqlite3.IntegrityError:
+    pass
+# Inventory guard must reject consumption above the received batch quantity.
+db.execute("INSERT INTO clinic_inventory_items(id,name,unit) VALUES ('item1','Filler','ml')")
+db.execute("INSERT INTO clinic_inventory_batches(id,item_id,batch_number,received_date,quantity_received) VALUES ('batch1','item1','LOT-1','2026-12-08',5)")
+db.execute("INSERT INTO clinic_inventory_movements(id,batch_id,movement_type,quantity) VALUES ('move1','batch1','receipt',5)")
+try:
+    db.execute("INSERT INTO clinic_inventory_movements(id,batch_id,movement_type,quantity) VALUES ('move2','batch1','consumption',6)")
+    raise AssertionError("Negative inventory accepted")
+except sqlite3.IntegrityError:
+    pass
+print("PASS: inventory and payment database integrity guards")

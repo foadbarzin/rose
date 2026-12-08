@@ -19,6 +19,11 @@
 - صدور فاکتور، تخفیف ردیف و کلی، تاریخ ISO و شماره‌گذاری شمسی
 - فهرست و جزئیات فاکتور، ثبت immutable و idempotency
 - ثبت هزینه، داشبورد و گزارش کمیسیون
+- نوبت‌دهی و جلوگیری از تداخل رزرو پزشک، اپراتور، اتاق و دستگاه
+- پروفایل پزشکی، یادداشت بالینی و رضایت‌نامه‌های تفکیک‌شده
+- برنامه درمان و جلسات، انبار بچ‌محور و گردش مواد مصرفی
+- مدیریت اتاق/تجهیزات، تأمین‌کنندگان و پرداخت چندگانه
+- ثبت مشاهده و تغییر پرونده بالینی در رویدادهای حسابرسی
 - رویدادهای حسابرسی
 - PWA و cache محدود پوسته؛ اطلاعات API و داده‌های خصوصی cache نمی‌شوند.
 
@@ -72,6 +77,19 @@
 | GET | `/api/admin/commissions/doctors` | گزارش کمیسیون پزشکان |
 | GET | `/api/admin/commissions/operators` | گزارش کمیسیون اپراتورها |
 | GET / POST | `/api/admin/users` | کاربران سامانه |
+| GET / POST | `/api/appointments` | نوبت‌دهی |
+| GET / POST | `/api/medical-profiles` | پروفایل پزشکی |
+| GET / POST | `/api/clinical-notes` | یادداشت بالینی |
+| GET / POST | `/api/consents` | رضایت‌نامه‌ها |
+| GET / POST | `/api/treatment-plans` | برنامه درمان |
+| GET / POST | `/api/treatment-sessions` | جلسات درمان |
+| GET / POST | `/api/inventory/items` | کالاهای انبار |
+| GET / POST | `/api/inventory/batches` | بچ و رسید انبار |
+| GET / POST | `/api/inventory/movements` | گردش موجودی |
+| GET / POST | `/api/suppliers` | تأمین‌کنندگان |
+| GET / POST | `/api/rooms` | اتاق‌ها |
+| GET / POST | `/api/equipment` | تجهیزات |
+| GET / POST | `/api/payments` | پرداخت‌های فاکتور |
 
 ## توسعه محلی
 
