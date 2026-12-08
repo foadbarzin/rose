@@ -14,6 +14,17 @@ CREATE TABLE IF NOT EXISTS clinic_users (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
+CREATE TABLE IF NOT EXISTS clinic_audit_log (
+  id TEXT PRIMARY KEY,
+  actor_user_id TEXT REFERENCES clinic_users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT,
+  details_json TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_clinic_audit_created ON clinic_audit_log(created_at);
+
 CREATE TABLE IF NOT EXISTS clinic_sessions (
   id_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES clinic_users(id) ON DELETE CASCADE,
