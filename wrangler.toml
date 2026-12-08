@@ -1,15 +1,11 @@
-name = "rose-finance"
+name = "white-rose-clinic"
 main = "src/index.js"
 compatibility_date = "2026-12-08"
 
-[assets]
-directory = "./public"
-binding = "ASSETS"
-
 [[d1_databases]]
 binding = "DB"
-database_name = "rose-finance-db"
-database_id = "ccaca9ba-dfc6-48b2-af94-069b92267385"
+database_name = "white-rose-clinic-db"
+database_id = "d62d56fd-a997-4816-a705-0906d6f4cf88"
 migrations_dir = "migrations"
 
 [observability]

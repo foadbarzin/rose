@@ -1,13 +1,13 @@
 {
-  "name": "rose-finance",
-  "version": "0.2.0",
+  "name": "white-rose-clinic",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:local": "wrangler d1 migrations apply rose-finance-db --local",
-    "db:remote": "wrangler d1 migrations apply rose-finance-db --remote"
+    "db:local": "wrangler d1 migrations apply white-rose-clinic-db --local",
+    "db:remote": "wrangler d1 migrations apply white-rose-clinic-db --remote"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

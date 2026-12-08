@@ -1,15 +1,13 @@
 # Changelog
 
-## 0.2.0 - 2026-12-08
-- Added three-level account hierarchy with generated account codes.
-- Added double-entry journal tables and immutable posted entries.
-- Added unique voucher numbering by Jalali fiscal year.
-- Added protected account, journal and trial-balance API endpoints.
-- Added Persian RTL screens for accounts, journal entry and trial balance.
-- Added Jalali date input conversion to Gregorian ISO storage.
-- Added setup instructions and documented security limitations.
+## 1.0.0 — White Rose Clinic replacement
+- Replaced Rose Finance application identity and database configuration with White Rose Clinic.
+- Removed the legacy finance migrations and tests from the active project.
+- Consolidated the clinic schema into a clean first migration.
+- Created a separate clinic D1 database; the previous finance database remains untouched for rollback.
+- Bundled the Persian RTL interface and PWA assets into the Worker module for direct deployment.
+- Added one-time bootstrap form for creating the first administrator with an owner-selected password.
+- CI now verifies that legacy finance tables are absent from the clinic schema.
 
-## 0.1.0 - 2026-12-08
-- Initialized Cloudflare Workers and D1 project structure.
-- Added Persian RTL dashboard shell and health endpoint.
-- Added initial database schema.
+## Earlier development
+- Initial clinic APIs and interface, authentication, permissions, invoices, expenses, commissions, audit logging, and PWA shell were developed on the feature branch.
