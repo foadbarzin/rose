@@ -636,7 +636,7 @@ body>header .brand{color:#FFFDF5!important}
 </nav>
 <div class="sidebar-bottom"><div class="sidebar-secure">● سامانه امن کلینیک</div><button class="sidebar-logout" id="sidebarLogout">خروج از سیستم <span>⇥</span></button><div class="powered-by">Powered by <strong>Foad Barzin</strong></div></div>
 </aside><div class="workspace">
-<div class="commandbar"><div class="command-user"><span class="user-dot">●</span><span id="headerUser">مدیر سامانه</span></div><div class="command-status"><span class="status-dot"></span><span id="headerConnection">متصل</span></div><div class="command-time" id="headerTime">--:--</div><div class="command-date" id="headerDate">تاریخ شمسی</div><button type="button" class="version-chip" id="appVersionBtn" aria-haspopup="dialog" aria-controls="releaseNotes">نسخه ۱.۱.۱ · تغییرات</button><div class="command-title">پنل مدیریت مالی و خدمات<br><strong>کلینیک رز سفید</strong></div></div>
+<div class="commandbar"><div class="command-user"><span class="user-dot">●</span><span id="headerUser">مدیر سامانه</span></div><div class="command-status"><span class="status-dot"></span><span id="headerConnection">متصل</span></div><div class="command-time" id="headerTime">--:--</div><div class="command-date" id="headerDate">تاریخ شمسی</div><button type="button" class="version-chip" id="appVersionBtn" aria-haspopup="dialog" aria-controls="releaseNotes">نسخه ۱.۱.۲ · تغییرات</button><div class="command-title">پنل مدیریت مالی و خدمات<br><strong>کلینیک رز سفید</strong></div></div>
 
 <div class="top"><div><h1 style="font-size:22px;margin:0 0 5px">داشبورد کلینیک</h1><div class="muted" id="welcome"></div></div><div style="display:flex;gap:8px;align-items:center"><span class="status" id="connection">متصل</span><button class="secondary" id="logoutBtn">خروج</button></div></div>
 <div id="passwordNotice" class="notice hidden">برای ادامه کار باید رمز اولیه را تغییر دهید.</div>
@@ -744,9 +744,15 @@ async function login(){setErr("loginError","");try{const r=await fetch("/api/aut
 async function enter(){$("headerUser").textContent=me?.display_name||"مدیر سامانه"; $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("welcome").textContent="خوش آمدید، "+me.display_name+" · "+(me.role==="admin"?"مدیر سامانه":"کاربر");$("passwordNotice").classList.toggle("hidden",!me.must_change_password);if(me.must_change_password){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}await refreshAll()}
 function showTab(name){
  const target=document.getElementById("panel-"+name);
- if(!target){console.error("Navigation target missing:",name);return false}
- document.querySelectorAll(".workspace .panel").forEach(panel=>{
-  panel.classList.toggle("active",panel.id==="panel-"+name);
+ if(!target)return false;
+ const panels=Array.from(document.querySelectorAll(".workspace .panel"));
+ if(!panels.includes(target))return false;
+ panels.forEach(panel=>{
+  const active=panel===target;
+  panel.classList.toggle("active",active);
+  panel.hidden=!active;
+  panel.style.setProperty("display",active?"block":"none","important");
+  panel.setAttribute("aria-hidden",active?"false":"true");
  });
  document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button=>{
   const active=button.dataset.tab===name;
@@ -811,7 +817,7 @@ const saved=sessionStorage.getItem("wr_session"),savedUser=sessionStorage.getIte
 
 <dialog id="releaseNotes" class="release-dialog" aria-labelledby="releaseTitle">
  <div class="release-head"><div><div class="release-eyebrow">WHITE ROSE CLINIC · CHANGELOG</div><h2 id="releaseTitle">تاریخچه نسخه‌ها</h2></div><button type="button" id="closeReleaseNotes" class="release-close" aria-label="بستن">×</button></div>
- <div class="release-current"><span>نسخه فعال</span><strong>۱.۱.۱</strong><small>۱۴۰۵/۰۹/۱۷</small></div>
+ <div class="release-current"><span>نسخه فعال</span><strong>۱.۱.۲</strong><small>۱۴۰۵/۰۹/۱۷</small></div>
  <div class="release-entry"><div class="release-version">۱.۰.۷ <span>نسخه فعلی</span></div><ul><li>استفاده از لوگوی اصلی رز سفید به‌صورت واترمارک بزرگ و محو در پس‌زمینه فضای کاری</li><li>بهبود سلسله‌مراتب بصری، فاصله‌گذاری، کارت‌های آماری، جدول‌ها و نوار گزارش</li><li>افزایش وضوح حالت تمرکز فرم‌ها و دسترسی‌پذیری کنترل‌ها</li><li>حفظ پالت سازمانی سبز کله‌غازی، طلایی و زمینه روشن</li></ul></div>
  <div class="release-entry"><div class="release-version">۱.۰.۴</div><ul><li>اجرای پالت سازمانی سبز کله‌غازی، طلایی و زمینه‌های روشن</li><li>بهبود لوگو و رابط کاربری</li></ul></div>
  <div class="release-entry"><div class="release-version">۱.۰.۳</div><ul><li>اصلاح عرض فضای کاری دسکتاپ و رفع فشردگی داشبورد</li></ul></div>
