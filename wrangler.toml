@@ -1,0 +1,16 @@
+name = "rose-finance"
+main = "src/index.js"
+compatibility_date = "2026-12-08"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rose-finance-db"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
