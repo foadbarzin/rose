@@ -50,10 +50,16 @@ assert html.count('class="panel active"') == 1, "Exactly one workspace panel mus
 assert 'button.onclick=()=>showTab(button.dataset.tab)' in html, (
     "Each menu button must receive a direct click handler"
 )
-assert 'document.querySelectorAll(".workspace .panel").forEach(panel=>' in html, (
-    "showTab must switch visibility through the panel active class"
+assert 'document.querySelectorAll(".workspace .panel")' in html, (
+    "showTab must enumerate workspace panels"
 )
-assert 'panel.classList.toggle("active",panel.id==="panel-"+name)' in html, (
+assert 'panel.style.setProperty("display",active?"block":"none","important")' in html, (
+    "showTab must explicitly synchronize panel display state"
+)
+assert 'panel.hidden=!active' in html, (
+    "showTab must synchronize the hidden accessibility state"
+)
+assert 'panel.classList.toggle("active",active)' in html, (
     "showTab must activate only the selected panel"
 )
 assert 'addEventListener("click",event=>{const button=event.target.closest("button[data-tab]")' not in html, (
