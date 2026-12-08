@@ -15,6 +15,8 @@ required = {
     "clinic_sync_receipts"
 }
 assert required <= tables, required - tables
+legacy = {"users", "accounts", "transactions", "audit_log", "account_code_sequences", "document_sequences", "journal_entries", "journal_lines"}
+assert not (legacy & tables), f"Legacy finance tables remain: {legacy & tables}"
 
 db.execute("""INSERT INTO clinic_customers(id,first_name,last_name,phone) VALUES
  ('c1','Test','Customer','09120000001')""")
