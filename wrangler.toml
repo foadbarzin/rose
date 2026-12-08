@@ -9,7 +9,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "rose-finance-db"
-database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+database_id = "ccaca9ba-dfc6-48b2-af94-069b92267385"
 migrations_dir = "migrations"
 
 [observability]
