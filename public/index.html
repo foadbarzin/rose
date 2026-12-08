@@ -53,7 +53,11 @@ function jalaliToGregorian(jy,jm,jd){
  if(gdn>=366){leap=false;gdn--;gy+=Math.floor(gdn/365);gdn%=365}
  const days=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];let gm=1;
  while(gm<=12&&gdn>=days[gm]){gdn-=days[gm];gm++}
- const gd=gdn+1;return gy+"-"+String(gm).padStart(2,"0")+"-"+String(gd).padStart(2,"0")
+ const gd=gdn+1;const iso=gy+"-"+String(gm).padStart(2,"0")+"-"+String(gd).padStart(2,"0");
+ const parts=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric",month:"numeric",day:"numeric",timeZone:"UTC"}).formatToParts(new Date(iso+"T12:00:00Z"));
+ const back={};for(const p of parts)if(p.type==="year"||p.type==="month"||p.type==="day")back[p.type]=Number(p.value);
+ if(back.year!==jy||back.month!==jm||back.day!==jd)throw new Error("این تاریخ در تقویم شمسی معتبر نیست.");
+ return iso
 }
 function addLine(){
  const row=document.createElement("div");row.className="line";
