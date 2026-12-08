@@ -12,7 +12,7 @@
 <main class="wrap">
 <section id="loginView" class="card login">
 <h2>ورود به سامانه</h2>
-<div class="field"><label for="username">نام کاربری</label><input id="username" autocomplete="username" value="admin"></div>
+<div class="field"><label for="username">نام کاربری</label><input id="username" autocomplete="username"></div>
 <div class="field"><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password"></div>
 <button class="primary" id="loginBtn" style="width:100%">ورود</button><div class="error" id="loginError"></div>
 <button type="button" class="secondary" id="showSetup" style="width:100%;margin-top:10px">راه‌اندازی اولیه مدیر سامانه</button>
@@ -86,7 +86,7 @@
 <div class="card"><h2>تغییر رمز عبور</h2><form id="passwordForm"><div class="formgrid"><div class="field"><label>رمز فعلی (در صورت الزام)</label><input name="current_password" type="password" autocomplete="current-password"></div><div class="field"><label>رمز جدید (حداقل ۱۲ نویسه)</label><input name="new_password" type="password" minlength="12" required autocomplete="new-password"></div></div><button class="primary">تغییر رمز</button><div class="error" id="passwordError"></div></form></div></section>
 </section>
 </main>
-<footer>White Rose Clinic · نسخه توسعه‌ای · توسعه‌یافته توسط FoBa</footer>
+<footer>White Rose Clinic · نسخه 1.0.0 · توسعه‌یافته توسط FoBa</footer>
 <script>
 const $=id=>document.getElementById(id);let token="",me=null,customers=[],services=[],doctors=[],operators=[],rates=[];const can=p=>me?.role==="admin"||me?.permissions?.[p]===true;
 const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
