@@ -21,6 +21,7 @@ jobs:
         run: node --check src/index.js
       - name: Validate frontend JavaScript and core UI
         run: python tests/check_frontend.py
+      - name: Validate ledger migrations and constraints
         run: python tests/check_migrations.py
       - name: Validate White Rose Clinic schema and invariants
         run: python tests/check_clinic_schema.py
