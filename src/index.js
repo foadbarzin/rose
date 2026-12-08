@@ -106,10 +106,14 @@ async function createAccount(request, env) {
   const code = (parent ? parent.code : "") + segment;
   const id = crypto.randomUUID();
   try {
-    await env.DB.prepare(
-      "INSERT INTO accounts (id, code, name, account_type, parent_id) VALUES (?, ?, ?, ?, ?)"
-    ).bind(id, code, name, type, parentId).run();
-    await audit(env, "account.created", "account", id, { code, name, account_type: type, parent_id: parentId });
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO accounts (id, code, name, account_type, parent_id) VALUES (?, ?, ?, ?, ?)"
+      ).bind(id, code, name, type, parentId),
+      env.DB.prepare(
+        "INSERT INTO audit_log (id, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?)"
+      ).bind(crypto.randomUUID(), "account.created", "account", id, JSON.stringify({ code, name, account_type: type, parent_id: parentId }))
+    ]);
     return json({ ok: true, data: { id, code, name, account_type: type, parent_id: parentId } }, 201);
   } catch (e) {
     return error("ثبت حساب انجام نشد؛ اطلاعات ورودی یا کد حساب را بررسی کنید.", 409, "account_conflict");
@@ -212,17 +216,17 @@ async function trialBalance(url, env) {
   if (from && to && from > to) return error("بازه تاریخ نامعتبر است.");
   const result = await env.DB.prepare(
     `SELECT a.id, a.code, a.name, a.account_type,
-      COALESCE(SUM(l.debit_rial), 0) AS debit_rial,
-      COALESCE(SUM(l.credit_rial), 0) AS credit_rial
+      COALESCE((SELECT SUM(l.debit_rial) FROM journal_lines l
+        JOIN journal_entries j ON j.id = l.journal_entry_id
+        WHERE l.account_id = a.id AND (? IS NULL OR j.entry_date >= ?) AND (? IS NULL OR j.entry_date <= ?)), 0) AS debit_rial,
+      COALESCE((SELECT SUM(l.credit_rial) FROM journal_lines l
+        JOIN journal_entries j ON j.id = l.journal_entry_id
+        WHERE l.account_id = a.id AND (? IS NULL OR j.entry_date >= ?) AND (? IS NULL OR j.entry_date <= ?)), 0) AS credit_rial
      FROM accounts a
-     LEFT JOIN journal_lines l ON l.account_id = a.id
-     LEFT JOIN journal_entries j ON j.id = l.journal_entry_id
-       AND (? IS NULL OR j.entry_date >= ?)
-       AND (? IS NULL OR j.entry_date <= ?)
      WHERE a.is_active = 1
        AND NOT EXISTS (SELECT 1 FROM accounts child WHERE child.parent_id = a.id)
-     GROUP BY a.id ORDER BY a.code`
-  ).bind(from, from, to, to).all();
+     ORDER BY a.code`
+  ).bind(from, from, to, to, from, from, to, to).all();
   const data = (result.results || []).map(row => ({
     ...row,
     balance_rial: row.debit_rial - row.credit_rial
