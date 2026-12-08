@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10231f">
+  <title>Rose Finance | مدیریت مالی</title>
+  <style>
+    :root{font-family:Tahoma,Arial,sans-serif;color:#17231f;background:#f4f6f4;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}header{background:#10231f;color:#fff;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand{font-size:21px;font-weight:700}.sub{font-size:12px;color:#b9c9c1;margin-top:7px}
+    main{max-width:1120px;margin:34px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+    h1{font-size:24px;margin:0 0 8px}.muted{color:#68756f;font-size:13px}.pill{background:#e3eee8;color:#276248;border-radius:30px;padding:8px 12px;font-size:12px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid #e5eae6;border-radius:14px;padding:20px;box-shadow:0 4px 16px #14251b08}
+    .label{font-size:13px;color:#68756f}.value{font-size:23px;font-weight:700;margin-top:12px}.unit{font-size:12px;color:#68756f;font-weight:400}
+    section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h2{font-size:17px;margin:0}
+    .notice{line-height:2.1;color:#52635a;font-size:13px;background:#f8faf8;border:1px dashed #cbd7cf;border-radius:12px;padding:18px}
+    footer{text-align:center;color:#87928c;font-size:11px;padding:30px}
+    @media(max-width:700px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.value{font-size:21px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="brand">Rose Finance</div><div class="sub">سامانه مدیریت مالی و حسابداری</div></div>
+    <div class="pill">واحد پول: ریال</div>
+  </header>
+  <main>
+    <div class="top">
+      <div><h1>داشبورد مالی</h1><div class="muted">نمای کلی وضعیت سامانه</div></div>
+      <div id="status" class="pill">در حال بررسی اتصال…</div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="label">موجودی کل</div><div class="value">— <span class="unit">ریال</span></div></div>
+      <div class="card"><div class="label">دریافتی‌ها</div><div class="value">— <span class="unit">ریال</span></div></div>
+      <div class="card"><div class="label">پرداختی‌ها</div><div class="value">— <span class="unit">ریال</span></div></div>
+    </div>
+    <section>
+      <div class="section-head"><h2>اسناد اخیر</h2><span class="muted">به‌زودی</span></div>
+      <div class="notice">ساختار اولیه سامانه ایجاد شده است. اتصال پایگاه داده، احراز هویت و ثبت اسناد در مراحل بعدی فعال می‌شوند. تا پیش از تکمیل این بخش‌ها، هیچ اطلاعات مالی واقعی وارد نکنید.</div>
+    </section>
+  </main>
+  <footer>Rose Finance · نسخه 0.1.0</footer>
+  <script>
+    fetch("/api/health").then(r=>r.json()).then(data=>{
+      const el=document.getElementById("status");
+      el.textContent=data.database==="connected"?"سرویس و پایگاه داده متصل":"سرویس فعال · پایگاه داده نیازمند تنظیم";
+    }).catch(()=>{document.getElementById("status").textContent="اتصال سرویس برقرار نشد"});
+  </script>
+</body>
+</html>
