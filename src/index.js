@@ -23,7 +23,18 @@ const key=map[path];if(path==="/api/admin/users")return "admin";if(path.startsWi
 }
 async function need(req,env,permission){const u=await auth(req,env);if(!u)return {response:fail("ابتدا وارد سامانه شوید",401)};if(u.must_change_password&&permission!=="password.change")return {response:fail("ابتدا باید رمز عبور اولیه را تغییر دهید",403)};if(permission&&!allowed(u,permission))return {response:fail("دسترسی کافی ندارید",403)};return {user:u}}
 async function list(env,table,columns,order){return (await env.DB.prepare("SELECT "+columns+" FROM "+table+" ORDER BY "+order).all()).results||[]}
-async function setup(req,env){if(!env.BOOTSTRAP_SECRET)return fail("کلید راه‌اندازی اولیه تنظیم نشده است",503);const b=await bodyOf(req);if(b.bootstrap_secret!==env.BOOTSTRAP_SECRET)return fail("کلید راه‌اندازی نامعتبر است",401);const exists=await env.DB.prepare("SELECT COUNT(*) n FROM clinic_users").first();if(exists.n)return fail("راه‌اندازی قبلاً انجام شده است",409);const salt=token();const id=uuid();const password_hash=await hashPassword("admin",salt);await env.DB.prepare("INSERT INTO clinic_users(id,username,password_hash,password_salt,display_name,role,must_change_password) VALUES(?,?,?,?,?,'admin',1)").bind(id,"admin",password_hash,salt,"مدیر کلینیک").run();await audit(env,{id},"system.bootstrap","user",id);return j({ok:true,message:"مدیر اولیه ساخته شد؛ نام کاربری admin و رمز اولیه admin است. پس از ورود رمز را تغییر دهید."},201)}
+async function setup(req,env){
+if(!env.BOOTSTRAP_SECRET)return fail("کلید راه‌اندازی اولیه تنظیم نشده است",503);
+const b=await bodyOf(req);
+if(b.bootstrap_secret!==env.BOOTSTRAP_SECRET)return fail("کلید راه‌اندازی نامعتبر است",401);
+if(!textOk(b.username,80)||!/^[a-zA-Z0-9._-]+$/.test(b.username)||!textOk(b.display_name,120)||!textOk(b.password,200)||b.password.length<12)return fail("نام کاربری معتبر، نام نمایشی و رمز قوی حداقل ۱۲ نویسه الزامی است");
+const exists=await env.DB.prepare("SELECT COUNT(*) n FROM clinic_users").first();
+if(exists.n)return fail("راه‌اندازی قبلاً انجام شده است",409);
+const salt=token(),id=uuid(),password_hash=await hashPassword(b.password,salt);
+await env.DB.prepare("INSERT INTO clinic_users(id,username,password_hash,password_salt,display_name,role,must_change_password) VALUES(?,?,?,?,?,'admin',0)").bind(id,b.username.trim(),password_hash,salt,b.display_name.trim()).run();
+await audit(env,{id},"system.bootstrap","user",id);
+return j({ok:true,message:"مدیر اولیه با رمز انتخابی شما ساخته شد.",username:b.username.trim()},201)
+}
 async function login(req,env){
 const b=await bodyOf(req);if(!textOk(b.username,80)||!textOk(b.password,200))return fail("نام کاربری و رمز عبور الزامی است");
 const ip=req.headers.get("cf-connecting-ip")||"unknown-client";const ipHash=await sha(ip);
