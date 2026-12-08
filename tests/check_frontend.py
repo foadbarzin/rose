@@ -33,3 +33,6 @@ assert "initJalaliDatePickers" in html, "Jalali date picker must be present"
 assert "jalaliToIso" in html, "Jalali date conversion must be present"
 assert 'type="date"' not in html, "Native Gregorian date inputs are not allowed"
 assert "data:image/webp;base64," in html, "Official clinic logo must be embedded"
+
+assert "toPersianDigits" in html, "Persian digit localization must be present"
+assert "enablePersianDigits" in html, "Persian digit observer must be enabled"
