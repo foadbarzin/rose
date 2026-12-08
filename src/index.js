@@ -106,7 +106,12 @@ if(url.pathname==="/api/setup"&&req.method==="POST")return await setup(req,env);
 if(url.pathname==="/api/auth/login"&&req.method==="POST")return await login(req,env);
 const perm=permissionFor(url.pathname,req.method);
 const gate=await need(req,env,perm);if(gate.response)return gate.response;const u=gate.user;
-if(url.pathname==="/api/appointments")return await appointments(req,env,u);\nif(["/api/medical-profiles","/api/clinical-notes","/api/consents","/api/treatment-plans","/api/treatment-sessions"].includes(url.pathname))return await clinical(req,env,u);\nif(url.pathname.startsWith("/api/inventory/")||url.pathname==="/api/suppliers")return await inventory(req,env,u);\nif(url.pathname==="/api/rooms"||url.pathname==="/api/equipment")return await resources(req,env,u);\nif(url.pathname==="/api/payments")return await payments(req,env,u);\nif(url.pathname==="/api/auth/logout"){await env.DB.prepare("DELETE FROM clinic_sessions WHERE id_hash=?").bind(u.id_hash).run();return j({ok:true})}
+if(url.pathname==="/api/appointments")return await appointments(req,env,u);
+if(["/api/medical-profiles","/api/clinical-notes","/api/consents","/api/treatment-plans","/api/treatment-sessions"].includes(url.pathname))return await clinical(req,env,u);
+if(url.pathname.startsWith("/api/inventory/")||url.pathname==="/api/suppliers")return await inventory(req,env,u);
+if(url.pathname==="/api/rooms"||url.pathname==="/api/equipment")return await resources(req,env,u);
+if(url.pathname==="/api/payments")return await payments(req,env,u);
+if(url.pathname==="/api/auth/logout"){await env.DB.prepare("DELETE FROM clinic_sessions WHERE id_hash=?").bind(u.id_hash).run();return j({ok:true})}
 if(url.pathname==="/api/auth/password"&&req.method==="POST")return await passwordChange(req,env,u);
 if(url.pathname==="/api/customers")return await customers(req,env,u);
 if(url.pathname==="/api/services")return await services(req,env,u);
