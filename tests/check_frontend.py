@@ -23,7 +23,7 @@ subprocess.run(["node", "--check", str(sw_path)], check=True)
 sw = sw_path.read_text(encoding="utf-8")
 assert 'url.pathname.startsWith("/api/")' in sw, "Private API responses must not be cached"
 
-required_ids = ["loginView", "appView", "customerForm", "serviceForm", "doctorForm",
+required_ids = ["loginView", "setupPanel", "setupBtn", "appView", "customerForm", "serviceForm", "doctorForm",
                 "operatorForm", "invoiceForm", "expenseForm", "userForm", "passwordForm"]
 for element_id in required_ids:
     assert f'id="{element_id}"' in html, f"Missing UI element: {element_id}"
