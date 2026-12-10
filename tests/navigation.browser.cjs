@@ -58,6 +58,40 @@ const { chromium } = require("playwright");
       }
       console.log("PASS menu -> panel:", name);
     }
+
+    // Verify the live Jalali month range used by the dashboard, not only its markup.
+    const mainScript = html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1] || "";
+    const namesNeeded = ["toPersianDigits","faDigits","jalaliLeap","jalaliGregorian","jalaliPartsFromDate","jalaliTextFromIso","isoTextFromDate","jalaliToIso","setDashboardDates"];
+    const functionSource = namesNeeded.map(name => {
+      const start = mainScript.indexOf("function " + name + "(");
+      if (start < 0) throw new Error("Missing date function: " + name);
+      const next = mainScript.slice(start + 1).search(/\\n(?:function|async function|const) /);
+      return mainScript.slice(start, next < 0 ? undefined : start + 1 + next);
+    }).join("\\n");
+    await page.locator("body").evaluate(el => {
+      const from=document.createElement("input");from.id="reportFrom";
+      const to=document.createElement("input");to.id="reportTo";
+      el.append(from,to);
+    });
+    await page.addScriptTag({content: functionSource + `
+      const NativeDate=Date;
+      window.Date=class extends NativeDate {
+        constructor(...args){super(...(args.length?args:["2026-12-10T12:00:00Z"]))}
+        static now(){return NativeDate.parse("2026-12-10T12:00:00Z")}
+      };
+      setDashboardDates("month");
+      window.__monthRange={
+        from:jalaliToIso(document.getElementById("reportFrom").value),
+        to:jalaliToIso(document.getElementById("reportTo").value),
+        fromText:document.getElementById("reportFrom").value,
+        toText:document.getElementById("reportTo").value
+      };
+    `});
+    const monthRange=await page.evaluate(()=>window.__monthRange);
+    if(monthRange.from!=="2026-11-22"||monthRange.to!=="2026-12-10"){
+      throw new Error("Jalali month range incorrect: "+JSON.stringify(monthRange));
+    }
+    console.log("PASS Jalali month range:",monthRange.from,"to",monthRange.to);
     console.log("PASS all " + names.length + " menu navigation browser checks");
   } finally {
     await browser.close();
