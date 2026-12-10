@@ -112,7 +112,7 @@ assert "تاریخ چاپ:" in html and "Powered by Foad Barzin" in html, "Print
 
 # v1.1.9 approved logo and copyright regression checks.
 assert "نسخه ۱.۲.۰ · تغییرات" in html, "Header version must match current release"
-assert "data:image/webp;base64,UklGRlgPAABXRUJQVlA4IEwP" in html, "Verified gold line-art logo must be embedded"
+assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "© 2026 White Rose Clinic" in html and "تاریخ چاپ:" in html, "Copyright and print date must remain present"
 
