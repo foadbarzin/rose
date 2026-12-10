@@ -1,3 +1,9 @@
+## 1.2.1 — 2026-12-10
+- Normalized Persian/Arabic digits, bidi marks and common separators in Jalali dashboard date inputs.
+- Fixed the report end-date formatter typo that left the Jalali end date unset; normalized Persian/Arabic digits, bidi marks and common separators, and restored the current range when either value is empty or malformed.
+- Added browser-level checks for the real embedded logo, Jalali date conversion/defaults, and mobile creator-credit placement.
+- No navigation, visual layout, database, stored records, permissions or financial calculations changed.
+
 ## 1.2.0 — 2026-12-10
 - Replaced the truncated embedded logo with a verified WebP logo from the user's supplied project assets.
 - Removed the mobile header credit under the title and restored “Powered by Foad Barzin” at the bottom navigation area; desktop sidebar credit remains at its original bottom position.
