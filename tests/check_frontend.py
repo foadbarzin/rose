@@ -70,3 +70,5 @@ assert 'id="login-and-panel-visibility-fix"' in html, "Login visibility hardenin
 assert 'body:not(.authenticated) #appView{display:none!important' in html, "App must remain hidden before login"
 assert '#appView.hidden,#loginView.hidden{display:none!important' in html, "Hidden views must not render"
 print(f"Navigation regression checks: OK ({len(nav_buttons)} menu items mapped to panels)")
+
+assert 'id="mExpenses"' in html, "Dashboard expense metric target must exist"
