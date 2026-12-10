@@ -106,3 +106,9 @@ assert ".powered-by{display:block!important" in html, "Powered by credit must re
 assert 'class="command-credit">Powered by Foad Barzin</small>' in html, "Powered by credit must be visible in the mobile header"
 assert "© 2026 White Rose Clinic" in html and "id=\"copyrightDate\"" in html, "Copyright and live date must be visible"
 assert "تاریخ چاپ:" in html and "Powered by Foad Barzin" in html, "Printed invoices must include copyright and print date"
+
+# v1.1.9 approved logo and copyright regression checks.
+assert "نسخه ۱.۱.۹ · تغییرات" in html, "Header version must match current release"
+assert "data:image/webp;base64,UklGRrYXAABXRUJQVlA4IKoX" in html, "Approved gold line-art logo must be embedded"
+assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
+assert "© 2026 White Rose Clinic" in html and "تاریخ چاپ:" in html, "Copyright and print date must remain present"
