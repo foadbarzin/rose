@@ -1,3 +1,10 @@
+## 1.2.0 — 2026-12-10
+- Replaced the truncated embedded logo with a verified WebP logo from the user's supplied project assets.
+- Removed the mobile header credit under the title and restored “Powered by Foad Barzin” at the bottom navigation area; desktop sidebar credit remains at its original bottom position.
+- Made dashboard date-range initialization resilient: initialize the current Jalali month after digit localization and recover missing range values before API requests.
+- Preserved the page-bottom copyright footer and Telegram creator link.
+- No navigation, database schema, stored data, permissions, or financial calculations changed.
+
 ## 1.0.1 — 2026-12-10
 - Changed the footer product label to «اپ مالی».
 - Made “Foad Barzin” a keyboard-accessible link to https://t.me/FoadBarzin; opens Telegram in a new tab/window with safe rel attributes.
