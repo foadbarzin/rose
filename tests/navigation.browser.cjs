@@ -13,6 +13,14 @@ const { chromium } = require("playwright");
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.setContent(fixture, { waitUntil: "domcontentloaded" });
+    const initial = await page.evaluate(() => ({
+      loginVisible: getComputedStyle(document.querySelector("#loginView")).display !== "none",
+      appHidden: document.querySelector("#appView").classList.contains("hidden") &&
+        getComputedStyle(document.querySelector("#appView")).display === "none"
+    }));
+    if (!initial.loginVisible || !initial.appHidden) {
+      throw new Error("Login visibility failed: " + JSON.stringify(initial));
+    }
     await page.locator("#appView").evaluate(el => el.classList.remove("hidden"));
     await page.addScriptTag({ content: showTabSource + `
       document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button => {
@@ -26,7 +34,7 @@ const { chromium } = require("playwright");
       const button = page.locator('.sidebar-nav .tab[data-tab="' + name + '"]');
       await button.click();
       const state = await page.evaluate((selected) => {
-        const panels = [...document.querySelectorAll(".workspace .panel")];
+        const panels = [...document.querySelectorAll("#appView .panel")];
         const visible = panels.filter(p =>
           !p.hidden && getComputedStyle(p).display !== "none" &&
           p.getClientRects().length > 0
