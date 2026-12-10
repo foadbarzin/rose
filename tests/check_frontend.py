@@ -112,3 +112,6 @@ assert "نسخه ۱.۱.۹ · تغییرات" in html, "Header version must match
 assert "data:image/webp;base64,UklGRrYXAABXRUJQVlA4IKoX" in html, "Approved gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "© 2026 White Rose Clinic" in html and "تاریخ چاپ:" in html, "Copyright and print date must remain present"
+
+assert '<img class="command-logo" alt="نشان اصلی کلینیک رز سفید"' in html, "The approved logo must be visible in the command bar"
+assert ".command-logo{width:48px" in html, "Command-bar logo must have responsive styling"
