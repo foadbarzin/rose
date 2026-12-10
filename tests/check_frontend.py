@@ -48,8 +48,11 @@ assert set(nav_buttons) == set(panel_ids), (
     f"Menu/panel mismatch: menu={sorted(nav_buttons)}, panels={sorted(panel_ids)}"
 )
 assert html.count('class="panel active"') == 1, "Exactly one workspace panel must be active initially"
-assert 'button.onclick=()=>showTab(button.dataset.tab)' in html, (
-    "Each menu button must receive a direct click handler"
+assert 'button.onclick=()=>{showTab(button.dataset.tab);' in html, (
+    "Each nested menu button must receive a direct click handler"
+)
+assert 'button.onclick=()=>{const group=button.closest(".nav-group")' in html, (
+    "Each navigation group toggle must receive a direct click handler"
 )
 assert 'document.querySelectorAll(".panel[id^=\\"panel-\\"]")' in html, (
     "showTab must enumerate every application panel"
