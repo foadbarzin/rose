@@ -82,8 +82,8 @@ const { chromium } = require("playwright");
       ordered: bounds.from <= bounds.to
     }), dateBounds);
     if (!dateCheck.ordered || !dateCheck.from.endsWith("/۰۱") ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateBounds.from) ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateBounds.to)) {
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateBounds.from) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateBounds.to)) {
       throw new Error("Dashboard did not initialize a valid current Jalali month: " + JSON.stringify(dateCheck));
     }
     console.log("PASS dashboard initializes non-empty current Jalali month bounds:", dateBounds.from, "to", dateBounds.to);
