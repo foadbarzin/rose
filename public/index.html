@@ -643,7 +643,7 @@ body:not(.authenticated) .app-shell{display:none!important}
 </nav>
 <div class="sidebar-bottom"><div class="sidebar-secure">● سامانه امن کلینیک</div><button class="sidebar-logout" id="sidebarLogout">خروج از سیستم <span>⇥</span></button><div class="powered-by">Powered by <strong>Foad Barzin</strong></div></div>
 </aside><div class="workspace">
-<div class="commandbar"><div class="command-user"><span class="user-dot">●</span><span id="headerUser">مدیر سامانه</span></div><div class="command-status"><span class="status-dot"></span><span id="headerConnection">متصل</span></div><div class="command-time" id="headerTime">--:--</div><div class="command-date" id="headerDate">تاریخ شمسی</div><button type="button" class="version-chip" id="appVersionBtn" aria-haspopup="dialog" aria-controls="releaseNotes">نسخه ۱.۱.۳ · تغییرات</button><div class="command-title">پنل مدیریت مالی و خدمات<br><strong>کلینیک رز سفید</strong></div></div>
+<div class="commandbar"><div class="command-user"><span class="user-dot">●</span><span id="headerUser">مدیر سامانه</span></div><div class="command-status"><span class="status-dot"></span><span id="headerConnection">متصل</span></div><div class="command-time" id="headerTime">--:--</div><div class="command-date" id="headerDate">تاریخ شمسی</div><button type="button" class="version-chip" id="appVersionBtn" aria-haspopup="dialog" aria-controls="releaseNotes">نسخه ۱.۱.۴ · تغییرات</button><div class="command-title">پنل مدیریت مالی و خدمات<br><strong>کلینیک رز سفید</strong></div></div>
 
 <div class="top"><div><h1 style="font-size:22px;margin:0 0 5px">داشبورد کلینیک</h1><div class="muted" id="welcome"></div></div><div style="display:flex;gap:8px;align-items:center"><span class="status" id="connection">متصل</span><button class="secondary" id="logoutBtn">خروج</button></div></div>
 <div id="passwordNotice" class="notice hidden">برای ادامه کار باید رمز اولیه را تغییر دهید.</div>
@@ -667,21 +667,7 @@ body:not(.authenticated) .app-shell{display:none!important}
 <div class="card"><h2>گزارش کمیسیون پزشکان و اپراتورها</h2><div class="formgrid"><div><h3>پزشکان</h3><div id="doctorReport" class="muted">—</div></div><div><h3>اپراتورها</h3><div id="operatorReport" class="muted">—</div></div></div></div>
 </div>
 <div class="quick-actions"><button data-go="invoices"><span>＋</span>ثبت فاکتور</button><button data-go="customers"><span>♧</span>سوابق مشتریان</button><button data-go="services"><span>♧</span>تعریف خدمات</button><button data-go="doctors"><span>♙</span>تعریف پزشک</button><button data-go="operators"><span>♧</span>تعریف اپراتور</button><button data-go="commissions"><span>％</span>گزارش کمیسیون</button><button data-go="expenses"><span>▤</span>ثبت هزینه</button><button data-go="users"><span>♙</span>کاربران</button></div>
-</section>
-
-<div class="grid">
-<div class="card"><div class="muted">درآمد ثبت‌شده</div><div class="metric" id="mRevenue">—</div><div class="muted">ریال</div></div>
-<div class="card"><div class="muted">هزینه‌ها</div><div class="metric" id="mExpenses">—</div><div class="muted">ریال</div></div>
-<div class="card"><div class="muted">سود عملیاتی قبل از کمیسیون</div><div class="metric" id="mProfit">—</div><div class="muted">ریال</div></div>
-<div class="card"><div class="muted">تعداد مراجعین</div><div class="metric" id="mCustomers">—</div></div>
-<div class="card"><div class="muted">تعداد فاکتورها</div><div class="metric" id="mInvoices">—</div></div>
-<div class="card"><div class="muted">تعداد خدمات فاکتور شده</div><div class="metric" id="mServices">—</div></div>
-<div class="card"><div class="muted">کمیسیون پزشکان</div><div class="metric" id="mDoctorComm">—</div><div class="muted">ریال</div></div>
-<div class="card"><div class="muted">کمیسیون اپراتورها</div><div class="metric" id="mOperatorComm">—</div><div class="muted">ریال</div></div>
-</div>
-<div class="card"><h2>آخرین فاکتورها</h2><div class="tablewrap"><table><thead><tr><th>شماره</th><th>تاریخ</th><th>مراجعه‌کننده</th><th>مبلغ (ریال)</th><th>جزئیات</th></tr></thead><tbody id="invoiceRows"></tbody></table></div></div><div class="card"><h2>گزارش کمیسیون پزشکان و اپراتورها</h2><div class="formgrid"><div><h3 style="font-size:13px">پزشکان</h3><div id="doctorReport" class="muted">—</div></div><div><h3 style="font-size:13px">اپراتورها</h3><div id="operatorReport" class="muted">—</div></div></div></div>
-</section>
-<section class="panel" id="panel-customers">
+</section><section class="panel" id="panel-customers">
 <div class="card"><h2>ثبت مراجعه‌کننده</h2><form id="customerForm"><div class="formgrid"><div class="field"><label>نام</label><input name="first_name" required maxlength="100"></div><div class="field"><label>نام خانوادگی</label><input name="last_name" required maxlength="100"></div><div class="field"><label>شماره تماس</label><input name="phone" required maxlength="30" inputmode="tel"></div></div><button class="primary">ثبت مراجعه‌کننده</button><div class="error" id="customerError"></div></form></div>
 <div class="card"><h2>فهرست مراجعه‌کنندگان</h2><div class="tablewrap"><table><thead><tr><th>نام و نام خانوادگی</th><th>تلفن</th><th>تاریخ ثبت</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
 </section>
@@ -770,7 +756,10 @@ function showTab(name){
  const selected=document.querySelector('.sidebar-nav .tab[data-tab="'+name+'"]');
  const heading=document.querySelector(".workspace .top h1");
  if(heading&&selected)heading.textContent=selected.textContent.trim();
- window.scrollTo(0,0);
+ // Reset the page position after switching sections (including iOS Safari).
+ document.documentElement.scrollTop=0;
+ document.body.scrollTop=0;
+ window.scrollTo({top:0,left:0,behavior:"instant"});
  return true;
 }
 async function refreshAll(){try{
@@ -824,7 +813,8 @@ const saved=sessionStorage.getItem("wr_session"),savedUser=sessionStorage.getIte
 
 <dialog id="releaseNotes" class="release-dialog" aria-labelledby="releaseTitle">
  <div class="release-head"><div><div class="release-eyebrow">WHITE ROSE CLINIC · CHANGELOG</div><h2 id="releaseTitle">تاریخچه نسخه‌ها</h2></div><button type="button" id="closeReleaseNotes" class="release-close" aria-label="بستن">×</button></div>
- <div class="release-current"><span>نسخه فعال</span><strong>۱.۱.۳</strong><small>۱۴۰۵/۰۹/۱۹</small></div>
+ <div class="release-current"><span>نسخه فعال</span><strong>۱.۱.۴</strong><small>۱۴۰۵/۰۹/۱۹</small></div>
+ <div class="release-entry"><div class="release-version">۱.۱.۴ <span>نسخه فعال</span></div><ul><li>حذف محتوای تکراری و خارج از پنل داشبورد که در همه منوها دیده می‌شد</li><li>نمایش فقط پنل انتخاب‌شده و بازگشت مطمئن صفحه به ابتدای بخش در موبایل</li></ul></div>
  <div class="release-entry"><div class="release-version">۱.۱.۳ <span>نسخه فعال</span></div><ul><li>رفع نمایش پنل و منوها پیش از ورود، به‌ویژه در موبایل</li><li>اصلاح کنترل نمایش پنل‌ها و ناوبری پس از ورود</li></ul></div>
  <div class="release-entry"><div class="release-version">۱.۰.۷ <span>نسخه فعلی</span></div><ul><li>استفاده از لوگوی اصلی رز سفید به‌صورت واترمارک بزرگ و محو در پس‌زمینه فضای کاری</li><li>بهبود سلسله‌مراتب بصری، فاصله‌گذاری، کارت‌های آماری، جدول‌ها و نوار گزارش</li><li>افزایش وضوح حالت تمرکز فرم‌ها و دسترسی‌پذیری کنترل‌ها</li><li>حفظ پالت سازمانی سبز کله‌غازی، طلایی و زمینه روشن</li></ul></div>
  <div class="release-entry"><div class="release-version">۱.۰.۴</div><ul><li>اجرای پالت سازمانی سبز کله‌غازی، طلایی و زمینه‌های روشن</li><li>بهبود لوگو و رابط کاربری</li></ul></div>
