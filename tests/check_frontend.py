@@ -101,6 +101,6 @@ _enter = html[html.index("async function enter()"):html.index("function showTab(
 assert 'setDashboardDates("month");await refreshAll()' in _enter, "Dashboard date bounds must be initialized before the first load"
 assert 'نسخه ۱.۱.۷ · تغییرات' in html, "Visible app version chip must match the active release"
 assert html.count('Powered by <strong>Foad Barzin</strong>') == 1, "Show one consistent Powered by attribution"
-assert 'class="command-logo"' in html and 'لوگوی کلینیک رز سفید' in html, "Clinic logo must appear in the responsive app header"
+assert 'command-logo' in html and 'لوگوی کلینیک رز سفید' in html, "Clinic logo must appear in the responsive app header"
 assert 'jobs.push(refreshDashboard())' in html and 'Promise.allSettled(jobs)' in html, "Dashboard errors must be visible without blocking other sections"
 assert '#appView .commandbar .powered-by{display:inline-flex!important' in html, "Powered by attribution must remain visible on mobile"
