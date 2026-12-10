@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const http = require("node:http");
 const { chromium } = require("playwright");
 
 (async () => {
@@ -7,6 +8,12 @@ const { chromium } = require("playwright");
     throw new Error("Production delegated navigation handler is missing");
   }
 
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(html);
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -14,7 +21,7 @@ const { chromium } = require("playwright");
     page.on("pageerror", error => pageErrors.push(error.message));
 
     // Run the complete production HTML and all its real inline scripts.
-    await page.setContent(html, { waitUntil: "domcontentloaded" });
+    await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
     await page.locator("body").evaluate(el => el.classList.add("authenticated"));
     await page.locator("#appView").evaluate(el => el.classList.remove("hidden"));
 
@@ -88,6 +95,7 @@ const { chromium } = require("playwright");
     console.log("PASS: full production scripts; 10 desktop destinations; every mobile submenu child; mobile copyright.");
   } finally {
     await browser.close();
+    await new Promise(resolve => server.close(resolve));
   }
 })().catch(error => {
   console.error(error);
