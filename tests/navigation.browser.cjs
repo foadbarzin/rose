@@ -58,6 +58,35 @@ const { chromium } = require("playwright");
       }
       console.log("PASS menu -> panel:", name);
     }
+    const dateStart = html.indexOf("function faDigits(");
+    const dateEnd = html.indexOf("function initJalaliDatePickers(", dateStart);
+    const dashboardStart = html.indexOf("let dashboardRangeMode=");
+    const dashboardEnd = html.indexOf("async function loadDashboard(", dashboardStart);
+    if (dateStart < 0 || dateEnd < 0 || dashboardStart < 0 || dashboardEnd < 0) {
+      throw new Error("Cannot locate dashboard date calculation functions");
+    }
+    const dateLogic = html.slice(dateStart, dateEnd);
+    const dashboardDateLogic = html.slice(dashboardStart, dashboardEnd);
+    await page.addScriptTag({ content: `
+      const $ = id => document.getElementById(id);
+      const toPersianDigits = value => String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+      ` + dateLogic + "\\n" + dashboardDateLogic });
+    const dateBounds = await page.evaluate(() => {
+      $("reportFrom").value = "";
+      $("reportTo").value = "";
+      return dashboardBounds();
+    });
+    const dateCheck = await page.evaluate(bounds => ({
+      from: jalaliTextFromIso(bounds.from),
+      to: jalaliTextFromIso(bounds.to),
+      ordered: bounds.from <= bounds.to
+    }), dateBounds);
+    if (!dateCheck.ordered || !dateCheck.from.endsWith("/۰۱") ||
+        !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateBounds.from) ||
+        !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateBounds.to)) {
+      throw new Error("Dashboard did not initialize a valid current Jalali month: " + JSON.stringify(dateCheck));
+    }
+    console.log("PASS dashboard initializes non-empty current Jalali month bounds:", dateBounds.from, "to", dateBounds.to);
     console.log("PASS all " + names.length + " menu navigation browser checks");
   } finally {
     await browser.close();
