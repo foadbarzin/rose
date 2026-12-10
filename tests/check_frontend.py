@@ -86,7 +86,7 @@ assert 'data-month' in html and 'data-year' in html, "Jalali picker must allow d
 assert 'function setDashboardDates(mode)' in html and 'function dashboardBounds()' in html
 assert 'updateBrandClock(){const now=new Date();$("headerTime")' in html, "Clock must not overwrite dashboard date-range labels"
 
-# Recent invoice controls and branded print regression checks.
+# Recent invoice controls and branded print regression checks (v1.1.7).
 assert 'id="recentInvoiceLimit"' in html, "Dashboard must expose the recent invoice count selector"
 assert '<option value="10" selected>۱۰ فاکتور</option>' in html, "Recent invoices must default to 10"
 assert 'wr_recent_invoice_limit' in html, "Recent invoice count preference must persist"
