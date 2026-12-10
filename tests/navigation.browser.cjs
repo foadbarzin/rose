@@ -60,7 +60,7 @@ const { chromium } = require("playwright");
     }
 
     // Verify the live Jalali month range used by the dashboard, not only its markup.
-    const mainScript = html.match(/<script>([\s\S]*?)<\/script>/i)?.[1] || "";
+    const mainScript = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match=>match[1]).find(source=>source.includes("function jalaliGregorian")) || "";
     const namesNeeded = ["toPersianDigits","faDigits","jalaliLeap","jalaliGregorian","jalaliPartsFromDate","jalaliTextFromIso","isoTextFromDate","jalaliToIso","setDashboardDates"];
     const functionSource = namesNeeded.map(name => {
       const start = mainScript.indexOf("function " + name + "(");
