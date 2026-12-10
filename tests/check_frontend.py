@@ -95,3 +95,14 @@ assert 'data-invoice-print="' in html and 'data-invoice-view="' in html, "Recent
 assert 'async function printInvoice(id)' in html and 'function invoicePrintHtml(d)' in html, "Invoice print view must be implemented"
 assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print view must include printing and the clinic logo"
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
+
+# Dashboard first-load, graceful error, release identity and copyright checks (v1.1.8).
+assert 'if(can("financial.reports")&&(!$("reportFrom").value||!$("reportTo").value))setDashboardDates("month")' in html, "Dashboard month dates must be initialized before the first request"
+assert 'function dashboardBounds(){if(!$("reportFrom").value||!$("reportTo").value)setDashboardDates(dashboardRangeMode||"month")' in html, "Dashboard API bounds must never be empty"
+assert 'await Promise.allSettled(jobs)' in html, "A dashboard failure must not block other initial data loads"
+assert 'خطا در دریافت گزارش:' in html, "Dashboard request failures must be visible to the user"
+assert 'نسخه ۱.۱.۸ · تغییرات' in html, "Visible version chip must match the release"
+assert 'id="dashboard-data-ux-v118"' in html, "Dashboard responsive UX refinements missing"
+assert '© 2026 White Rose Clinic. All rights reserved.' in html, "Copyright notice missing"
+assert 'Powered by <strong>Foad Barzin</strong>' in html, "Required product attribution missing"
+assert 'id="footerDate"' in html and 'function updateCopyrightDate()' in html, "Footer must display the current Persian date"
