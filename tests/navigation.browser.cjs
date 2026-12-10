@@ -74,7 +74,7 @@ const { chromium } = require("playwright");
       const to=document.createElement("input");to.id="reportTo";
       el.append(from,to);
     });
-    const injected = functionSource + "\ntry { const NativeDate=Date; window.Date=class extends NativeDate { constructor(...args){super(...(args.length?args:['2026-12-10T12:00:00Z']))} static now(){return NativeDate.parse('2026-12-10T12:00:00Z')} }; setDashboardDates('month'); window.__monthRange={from:jalaliToIso(document.getElementById('reportFrom').value),to:jalaliToIso(document.getElementById('reportTo').value)}; } catch(error) { window.__monthTestError=String(error.stack||error); }";
+    const injected = "const $=id=>document.getElementById(id);\\n" + functionSource + "\ntry { const NativeDate=Date; window.Date=class extends NativeDate { constructor(...args){super(...(args.length?args:['2026-12-10T12:00:00Z']))} static now(){return NativeDate.parse('2026-12-10T12:00:00Z')} }; setDashboardDates('month'); window.__monthRange={from:jalaliToIso(document.getElementById('reportFrom').value),to:jalaliToIso(document.getElementById('reportTo').value)}; } catch(error) { window.__monthTestError=String(error.stack||error); }";
     await page.addScriptTag({content: injected});
     const monthTest = await page.evaluate(() => ({range:window.__monthRange,error:window.__monthTestError}));
     if (monthTest.error) throw new Error("Jalali browser test script failed: " + monthTest.error);
