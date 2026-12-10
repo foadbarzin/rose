@@ -1,3 +1,9 @@
+## 1.2.1 — 2026-12-10
+- Hardened Jalali date parsing against invisible Unicode direction marks that can be included by mobile RTL text inputs.
+- Incremented the service-worker cache from v5 to v6 so mobile browsers discard the previous cached app shell and fetch the deployed release.
+- Preserved the approved logo assets, mobile Powered by placement, sidebar credit, page-bottom copyright, Telegram link, navigation, and financial logic.
+- No database schema, stored data, permissions, or financial calculations changed.
+
 ## 1.2.0 — 2026-12-10
 - Replaced the truncated embedded logo with a verified WebP logo from the user's supplied project assets.
 - Removed the mobile header credit under the title and restored “Powered by Foad Barzin” at the bottom navigation area; desktop sidebar credit remains at its original bottom position.
