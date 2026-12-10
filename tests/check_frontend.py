@@ -104,7 +104,7 @@ assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by dat
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert 'class="powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must remain visible in the sidebar"
 assert ".powered-by{display:block!important" in html, "Powered by credit must remain visible on mobile"
-assert 'class="mobile-powered-by">Powered by <strong>Foad Barzin</strong>' in html, "Powered by credit must be restored above the mobile navigation"
+assert 'class="mobile-powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must be restored above the mobile navigation"
 assert 'class="command-credit">Powered by Foad Barzin</small>' not in html, "Creator credit must not be placed under the mobile header title"
 assert 'id="mobile-powered-by-v120"' in html, "Mobile creator credit positioning styles must be present"
 assert "© 2026 White Rose Clinic" in html and "id=\"copyrightDate\"" in html, "Copyright and live date must be visible"
