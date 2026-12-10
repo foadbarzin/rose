@@ -50,6 +50,17 @@ const { chromium } = require("playwright");
     if (result.headerCredit || !result.mobileCredit || !result.copyright || result.mobileCreditLink !== "https://t.me/FoadBarzin/" || result.sidebarCreditLink !== "https://t.me/FoadBarzin/" || result.footerCreditLink !== "https://t.me/FoadBarzin/") {
       throw new Error("Mobile credit/copyright layout failed: " + JSON.stringify(result));
     }
+    await page.evaluate(() => {
+      window.__creditClicked = false;
+      document.querySelector(".mobile-powered-by a").addEventListener("click", event => {
+        event.preventDefault();
+        window.__creditClicked = true;
+      }, { once: true });
+    });
+    await page.locator(".mobile-powered-by a").click();
+    if (!(await page.evaluate(() => window.__creditClicked))) {
+      throw new Error("Mobile creator Telegram link did not receive a click");
+    }
     console.log("PASS logo loading, Jalali date normalization/defaults and mobile creator credit");
   } finally {
     await browser.close();
