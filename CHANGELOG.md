@@ -1,3 +1,9 @@
+## 1.2.3 — 2026-12-10
+- Standardized the app-wide footer copyright as “© [current year] White Rose Clinic · کلیه حقوق محفوظ است” with a live Persian date.
+- Preserved copyright at the bottom of the app and sidebar; made the creator name in printed invoices clickable to Telegram.
+- All visible “Foad Barzin” creator credits open https://t.me/FoadBarzin.
+- No menus, dashboard layout, logo artwork, database records, or financial calculations changed.
+
 ## 1.2.2 — 2026-12-10
 - Made the “Foad Barzin” name clickable to https://t.me/FoadBarzin in both mobile and desktop Powered by credits, while preserving the page-bottom creator link.
 - No layout, navigation, database, data, Jalali date logic, permissions or financial calculations changed.
