@@ -59,8 +59,9 @@ const { chromium } = require("playwright");
       console.log("PASS menu -> panel:", name);
     }
 
-    // Verify the live Jalali month range used by the dashboard, not only its markup.
-    const mainScript = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match=>match[1]).find(source=>source.includes("function jalaliGregorian")) || "";
+    // Verify the live Jalali month range used by the dashboard.
+    const mainScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+      .map(match => match[1]).find(source => source.includes("function jalaliGregorian")) || "";
     const namesNeeded = ["toPersianDigits","faDigits","jalaliLeap","jalaliGregorian","jalaliPartsFromDate","jalaliTextFromIso","isoTextFromDate","jalaliToIso","setDashboardDates"];
     const functionSource = namesNeeded.map(name => {
       const start = mainScript.indexOf("function " + name + "(");
@@ -73,25 +74,14 @@ const { chromium } = require("playwright");
       const to=document.createElement("input");to.id="reportTo";
       el.append(from,to);
     });
-    await page.addScriptTag({content: functionSource + `
-      const NativeDate=Date;
-      window.Date=class extends NativeDate {
-        constructor(...args){super(...(args.length?args:["2026-12-10T12:00:00Z"]))}
-        static now(){return NativeDate.parse("2026-12-10T12:00:00Z")}
-      };
-      setDashboardDates("month");
-      window.__monthRange={
-        from:jalaliToIso(document.getElementById("reportFrom").value),
-        to:jalaliToIso(document.getElementById("reportTo").value),
-        fromText:document.getElementById("reportFrom").value,
-        toText:document.getElementById("reportTo").value
-      };
-    `});
-    const monthRange=await page.evaluate(()=>window.__monthRange);
-    if(monthRange.from!=="2026-11-22"||monthRange.to!=="2026-12-10"){
-      throw new Error("Jalali month range incorrect: "+JSON.stringify(monthRange));
+    const injected = functionSource + "\ntry { const NativeDate=Date; window.Date=class extends NativeDate { constructor(...args){super(...(args.length?args:['2026-12-10T12:00:00Z']))} static now(){return NativeDate.parse('2026-12-10T12:00:00Z')} }; setDashboardDates('month'); window.__monthRange={from:jalaliToIso(document.getElementById('reportFrom').value),to:jalaliToIso(document.getElementById('reportTo').value)}; } catch(error) { window.__monthTestError=String(error.stack||error); }";
+    await page.addScriptTag({content: injected});
+    const monthTest = await page.evaluate(() => ({range:window.__monthRange,error:window.__monthTestError}));
+    if (monthTest.error) throw new Error("Jalali browser test script failed: " + monthTest.error);
+    if (monthTest.range?.from !== "2026-11-22" || monthTest.range?.to !== "2026-12-10") {
+      throw new Error("Jalali month range incorrect: " + JSON.stringify(monthTest));
     }
-    console.log("PASS Jalali month range:",monthRange.from,"to",monthRange.to);
+    console.log("PASS Jalali month range:", monthTest.range.from, "to", monthTest.range.to);
     console.log("PASS all " + names.length + " menu navigation browser checks");
   } finally {
     await browser.close();
