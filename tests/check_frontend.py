@@ -136,3 +136,6 @@ assert "const normalize=v=>faDigits(v).replace" in html, "Dashboard date fields 
 
 assert "jalaliTextFromDate" not in html, "Jalali range setter must not call the undefined date formatter"
 assert '$("reportTo").value=jalaliTextFromIso(isoTextFromDate(to))' in html, "Jalali end date must use the existing ISO-to-Jalali formatter"
+
+assert "Intl.DateTimeFormat(\"en-u-ca-persian-nu-latn\"" in html, "Jalali conversion must use the Persian calendar formatter"
+assert "function jalaliMonthLength(y,m){const start=jalaliGregorian(y,m,1)" in html, "Jalali month length must use the same calendar conversion"
