@@ -85,3 +85,13 @@ assert '$("dashboardRefresh").onclick=()=>refreshDashboard().catch(()=>{})' in h
 assert 'data-month' in html and 'data-year' in html, "Jalali picker must allow direct month and year selection"
 assert 'function setDashboardDates(mode)' in html and 'function dashboardBounds()' in html
 assert 'updateBrandClock(){const now=new Date();$("headerTime")' in html, "Clock must not overwrite dashboard date-range labels"
+
+# Recent invoice controls and branded print regression checks.
+assert 'id="recentInvoiceLimit"' in html, "Dashboard must expose the recent invoice count selector"
+assert '<option value="10" selected>۱۰ فاکتور</option>' in html, "Recent invoices must default to 10"
+assert 'wr_recent_invoice_limit' in html, "Recent invoice count preference must persist"
+assert 'api("/api/invoices?limit="+limit)' in html, "Recent invoice count must control the API limit"
+assert 'data-invoice-print="' in html and 'data-invoice-view="' in html, "Recent invoice rows need view and print actions"
+assert 'async function printInvoice(id)' in html and 'function invoicePrintHtml(d)' in html, "Invoice print view must be implemented"
+assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print view must include printing and the clinic logo"
+assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
