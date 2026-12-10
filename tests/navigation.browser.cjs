@@ -27,12 +27,20 @@ const { chromium } = require("playwright");
       document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button => {
         button.onclick = () => showTab(button.dataset.tab);
       });
+      document.querySelectorAll(".sidebar-nav .nav-group-toggle").forEach(button => {
+        button.onclick = () => button.closest(".nav-group").classList.toggle("is-open");
+      });
     ` });
 
     const names = ["overview", "invoices", "customers", "commissions", "services",
       "doctors", "operators", "expenses", "users", "password"];
     for (const name of names) {
       const button = page.locator('.sidebar-nav .tab[data-tab="' + name + '"]');
+      const nested = await button.evaluate(el => !!el.closest(".nav-submenu"));
+      if (nested) {
+        const group = button.locator("xpath=ancestor::div[contains(@class,'nav-group')][1]");
+        await group.locator(":scope > .nav-group-toggle").click();
+      }
       await button.click();
       const state = await page.evaluate((selected) => {
         const panels = [...document.querySelectorAll(".panel[id^=\"panel-\"]")];
