@@ -34,7 +34,10 @@ const { chromium } = require("playwright");
         logos: [...document.querySelectorAll(".brand-logo,.command-logo,.login-brand img")].map(x => x.naturalWidth),
         headerCredit: !!document.querySelector(".command-credit"),
         mobileCredit: getComputedStyle(credit).display !== "none" && rect.width > 0 && rect.top > innerHeight / 2,
-        copyright: !!document.querySelector("footer.app-copyright")
+        copyright: !!document.querySelector("footer.app-copyright"),
+        mobileCreditLink: credit.querySelector("a")?.href,
+        sidebarCreditLink: document.querySelector(".powered-by a")?.href,
+        footerCreditLink: document.querySelector(".app-copyright a.creator-link")?.href
       };
     });
     if (result.normalized.from !== "2026-12-08" || result.normalized.to !== "2026-12-10") {
@@ -44,7 +47,7 @@ const { chromium } = require("playwright");
       throw new Error("Empty date fallback failed: " + JSON.stringify(result.fallback));
     }
     if (!result.logos.length || result.logos.some(width => width <= 0)) throw new Error("Logo load failed: " + JSON.stringify(result.logos));
-    if (result.headerCredit || !result.mobileCredit || !result.copyright) {
+    if (result.headerCredit || !result.mobileCredit || !result.copyright || result.mobileCreditLink !== "https://t.me/FoadBarzin/" || result.sidebarCreditLink !== "https://t.me/FoadBarzin/" || result.footerCreditLink !== "https://t.me/FoadBarzin/") {
       throw new Error("Mobile credit/copyright layout failed: " + JSON.stringify(result));
     }
     console.log("PASS logo loading, Jalali date normalization/defaults and mobile creator credit");
