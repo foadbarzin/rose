@@ -50,7 +50,7 @@ assert set(nav_buttons) == set(panel_ids), (
 assert html.count('class="panel active"') == 1, "Exactly one workspace panel must be active initially"
 assert 'document.addEventListener("click",event=>{' in html, "Navigation must use the early delegated click handler"
 assert 'const button=target.closest(".tab[data-tab]")' in html, "Delegated handler must resolve actual menu buttons"
-assert 'const toggle=event.target.closest(".nav-group-toggle")' in html, "Delegated handler must resolve submenu toggles"
+assert 'const toggle=target.closest(".nav-group-toggle")' in html, "Delegated handler must resolve submenu toggles"
 assert '#appView .sidebar-nav .nav-group[hidden]' in html, "Hidden navigation groups must remain hidden despite author CSS"
 assert 'Copyright © <span id="mobileCopyrightYear">' in html and "All rights reserved" in html, "Visible mobile copyright notice missing"
 assert 'document.querySelectorAll(".panel[id^=\\"panel-\\"]")' in html, (
