@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import subprocess
@@ -97,21 +98,36 @@ assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print v
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
 
 # Dashboard data and copyright/version regression checks (v1.1.8).
-assert "نسخه ۱.۱.۹ · تغییرات" in html, "Header version must match the release notes"
-assert '<strong>۱.۱.۹</strong>' in html, "Release dialog must show the current version"
+assert "نسخه ۱.۲.۰ · تغییرات" in html, "Header version must match the release notes"
+assert '<strong>۱.۲.۰</strong>' in html, "Release dialog must show the current version"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert "Powered by <strong>Foad Barzin</strong>" in html, "Powered by credit must be visible in the sidebar"
 assert ".powered-by{display:block!important" in html, "Powered by credit must remain visible on mobile"
-assert 'class="command-credit">Powered by Foad Barzin</small>' in html, "Powered by credit must be visible in the mobile header"
+assert 'class="mobile-powered-by">Powered by <strong>Foad Barzin</strong>' in html, "Powered by credit must be restored above the mobile navigation"
+assert 'class="command-credit">Powered by Foad Barzin</small>' not in html, "Creator credit must not be placed under the mobile header title"
+assert 'id="mobile-powered-by-v120"' in html, "Mobile creator credit positioning styles must be present"
 assert "© 2026 White Rose Clinic" in html and "id=\"copyrightDate\"" in html, "Copyright and live date must be visible"
 assert "تاریخ چاپ:" in html and "Powered by Foad Barzin" in html, "Printed invoices must include copyright and print date"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۱.۹ · تغییرات" in html, "Header version must match current release"
-assert "data:image/webp;base64,UklGRrYXAABXRUJQVlA4IKoX" in html, "Approved gold line-art logo must be embedded"
+assert "نسخه ۱.۲.۰ · تغییرات" in html, "Header version must match current release"
+assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "© 2026 White Rose Clinic" in html and "تاریخ چاپ:" in html, "Copyright and print date must remain present"
 
 assert '<img class="command-logo" alt="نشان اصلی کلینیک رز سفید"' in html, "The approved logo must be visible in the command bar"
 assert ".command-logo{width:48px" in html, "Command-bar logo must have responsive styling"
+
+# v1.2.0: verify every embedded WebP is a complete, decodable RIFF/WebP payload.
+payloads = re.findall(r"data:image/webp;base64,([A-Za-z0-9+/=]+)", html)
+assert payloads, "Expected embedded WebP brand images"
+for payload in payloads:
+    decoded = base64.b64decode(payload, validate=True)
+    assert decoded[:4] == b"RIFF" and decoded[8:12] == b"WEBP", "Embedded logo image is not a WebP file"
+    assert int.from_bytes(decoded[4:8], "little") + 8 == len(decoded), "Embedded WebP payload is truncated"
+
+# v1.2.0: missing Jalali range fields recover to the current month before API use.
+assert 'if(!fromValue||!toValue){setDashboardDates(dashboardRangeMode||"month")' in html, "Dashboard must recover missing Jalali date values"
+assert 'enablePersianDigits();setDashboardDates("month")' in html, "Jalali dates must be initialized after Persian digit localization"
+assert 'href="https://t.me/FoadBarzin"' in html, "Creator footer link must open the requested Telegram profile"
