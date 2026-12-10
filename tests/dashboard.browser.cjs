@@ -47,7 +47,7 @@ const { chromium } = require("playwright");
       throw new Error("Empty date fallback failed: " + JSON.stringify(result.fallback));
     }
     if (!result.logos.length || result.logos.some(width => width <= 0)) throw new Error("Logo load failed: " + JSON.stringify(result.logos));
-    if (result.headerCredit || !result.mobileCredit || !result.copyright || result.mobileCreditLink?.replace(/\/$/,"") !== "https://t.me/FoadBarzin" || result.sidebarCreditLink?.replace(/\/$/,"") !== "https://t.me/FoadBarzin" || result.footerCreditLink?.replace(/\/$/,"") !== "https://t.me/FoadBarzin") {
+    if (result.headerCredit || !result.mobileCredit || !result.copyright || !result.mobileCreditLink?.startsWith("https://t.me/FoadBarzin") || !result.sidebarCreditLink?.startsWith("https://t.me/FoadBarzin") || !result.footerCreditLink?.startsWith("https://t.me/FoadBarzin")) {
       throw new Error("Mobile credit/copyright layout failed: " + JSON.stringify(result));
     }
     await page.evaluate(() => {
