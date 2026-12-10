@@ -1,3 +1,11 @@
+## 1.2.4 — 2026-12-10
+- Added explicit `Copyright ©` and `All rights reserved` wording to the app footer and sidebar copyright notice; copyright years update dynamically.
+- Moved password change under the Users submenu.
+- Grouped invoice/service registration and customers under “ثبت خدمات”.
+- Grouped service definitions, doctors, operators and commissions under “تعاریف”.
+- Restored a visible mobile bottom-navigation logout icon while retaining the desktop sidebar logout control and shared logout action.
+- Preserved permission checks, login flow, existing panel IDs, data, database schema and financial calculations.
+
 ## 1.2.3 — 2026-12-10
 - Standardized the app-wide footer copyright as “© [current year] White Rose Clinic · کلیه حقوق محفوظ است” with a live Persian date.
 - Preserved copyright at the bottom of the app and sidebar; made the creator name in printed invoices clickable to Telegram.
