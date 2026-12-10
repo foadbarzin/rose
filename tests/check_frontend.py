@@ -106,3 +106,5 @@ assert 'id="dashboard-data-ux-v118"' in html, "Dashboard responsive UX refinemen
 assert '© 2026 White Rose Clinic. All rights reserved.' in html, "Copyright notice missing"
 assert 'Powered by <strong>Foad Barzin</strong>' in html, "Required product attribution missing"
 assert 'id="footerDate"' in html and 'function updateCopyrightDate()' in html, "Footer must display the current Persian date"
+
+assert 'const div=(a,b)=>Math.trunc(a/b),mod=(a,b)=>a-Math.trunc(a/b)*b' in html, "Jalali Gregorian conversion must use truncation toward zero for signed offsets"
