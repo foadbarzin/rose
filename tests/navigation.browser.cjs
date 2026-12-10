@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
   const fixture = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await page.setContent(fixture, { waitUntil: "domcontentloaded" });
     const initial = await page.evaluate(() => ({
       loginVisible: getComputedStyle(document.querySelector("#loginView")).display !== "none",
@@ -21,6 +21,7 @@ const { chromium } = require("playwright");
     if (!initial.loginVisible || !initial.appHidden) {
       throw new Error("Login visibility failed: " + JSON.stringify(initial));
     }
+    await page.locator("body").evaluate(el => el.classList.add("authenticated"));
     await page.locator("#appView").evaluate(el => el.classList.remove("hidden"));
     await page.addScriptTag({ content: showTabSource + `
       document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button => {
