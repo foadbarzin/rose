@@ -141,3 +141,9 @@ assert "Intl.DateTimeFormat(\"en-u-ca-persian-nu-latn\"" in html, "Jalali conver
 assert "function jalaliMonthLength(y,m){const start=jalaliGregorian(y,m,1)" in html, "Jalali month length must use the same calendar conversion"
 
 assert html.count('href="https://t.me/FoadBarzin"') >= 3, "Footer, mobile and desktop creator names must all link to Telegram"
+
+assert "Copyright ©" in html and "All rights reserved" in html, "Explicit copyright wording must be visible"
+assert 'data-nav-group="registration"' in html and 'data-tab="customers"' in html, "Registration group must contain customers"
+assert 'data-nav-group="definitions"' in html and all(x in html for x in ['data-tab="services"','data-tab="doctors"','data-tab="operators"','data-tab="commissions"']), "Definitions group must contain all definition sections"
+assert 'data-nav-group="users"' in html and 'data-tab="password"' in html, "Password change must be nested under Users"
+assert 'id="mobileLogout"' in html and '$("mobileLogout").onclick=()=>$("logoutBtn").click()' in html, "Mobile logout control must invoke the shared logout action"
