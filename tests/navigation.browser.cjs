@@ -5,8 +5,13 @@ const { chromium } = require("playwright");
   const html = fs.readFileSync("public/index.html", "utf8");
   const start = html.indexOf("function showTab(name){");
   const end = html.indexOf("\nasync function refreshAll()", start);
-  if (start < 0 || end < 0) throw new Error("Cannot locate production showTab() function");
+  const delegatedStart = html.indexOf('document.addEventListener("click",event=>{');
+  const delegatedEnd = html.indexOf("},true);", delegatedStart) + "},true);".length;
+  if (start < 0 || end < 0 || delegatedStart < 0 || delegatedEnd < 10) {
+    throw new Error("Cannot locate production navigation functions");
+  }
   const showTabSource = html.slice(start, end);
+  const delegatedNavigationSource = html.slice(delegatedStart, delegatedEnd);
 
   const fixture = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const browser = await chromium.launch({ headless: true });
@@ -23,14 +28,7 @@ const { chromium } = require("playwright");
     }
     await page.locator("body").evaluate(el => el.classList.add("authenticated"));
     await page.locator("#appView").evaluate(el => el.classList.remove("hidden"));
-    await page.addScriptTag({ content: showTabSource + `
-      document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button => {
-        button.onclick = () => showTab(button.dataset.tab);
-      });
-      document.querySelectorAll(".sidebar-nav .nav-group-toggle").forEach(button => {
-        button.onclick = () => button.closest(".nav-group").classList.toggle("is-open");
-      });
-    ` });
+    await page.addScriptTag({ content: showTabSource + "\n" + delegatedNavigationSource });
 
     const names = ["overview", "invoices", "customers", "commissions", "services",
       "doctors", "operators", "expenses", "users", "password"];
