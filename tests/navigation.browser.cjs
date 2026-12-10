@@ -26,7 +26,7 @@ const { chromium } = require("playwright");
       const group = button.locator("xpath=ancestor::div[contains(@class,'nav-group')]");
       if (await group.count()) {
         const toggle = group.locator(":scope > .nav-group-toggle");
-        await toggle.click();
+        if (!(await group.evaluate(el => el.classList.contains("is-open")))) await toggle.click();
         if (!(await group.locator(".nav-submenu").isVisible())) {
           throw new Error("Desktop submenu did not open for " + name);
         }
@@ -67,7 +67,7 @@ const { chromium } = require("playwright");
         const child = children.nth(i);
         const selected = await child.getAttribute("data-tab");
         // Re-open the popup after each selection; mobile selection must close it.
-        if (i > 0) await toggle.click();
+        if (!(await group.evaluate(el => el.classList.contains("is-open")))) await toggle.click();
         await child.click();
         const state = await page.evaluate(({ selected, groupName }) => ({
           panelVisible: !!document.getElementById("panel-" + selected) &&
