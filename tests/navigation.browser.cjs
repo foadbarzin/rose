@@ -72,8 +72,8 @@ const { chromium } = require("playwright");
       const toPersianDigits = value => String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
       ` + dateLogic + "\n" + dashboardDateLogic });
     const dateBounds = await page.evaluate(() => {
-      $("reportFrom").value = "";
-      $("reportTo").value = "";
+      document.getElementById("reportFrom").value = "";
+      document.getElementById("reportTo").value = "";
       return dashboardBounds();
     });
     const dateCheck = await page.evaluate(bounds => ({
