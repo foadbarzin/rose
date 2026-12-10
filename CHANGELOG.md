@@ -1,3 +1,9 @@
+## 1.0.1 — 2026-12-10
+- Changed the footer product label to «اپ مالی».
+- Made “Foad Barzin” a keyboard-accessible link to https://t.me/FoadBarzin; opens Telegram in a new tab/window with safe rel attributes.
+- Added matching footer styling to the source HTML and deployed Worker HTML bundle.
+- No database schema, records, authentication, or financial calculations changed.
+
 # Changelog
 
 ## 1.0.0 — White Rose Clinic replacement
