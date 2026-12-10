@@ -103,3 +103,6 @@ assert 'refreshDashboard());' in html and 'jobs.push(loadDashboard())' not in ht
 assert 'id="appCopyrightFooter"' in html, "A single visible app copyright footer must exist"
 assert '© 2026 White Rose Clinic' in html and '۱۴۰۵/۰۹/۱۹' in html and 'Powered by <strong>Foad Barzin</strong>' in html, "Copyright and exact Powered by credit must be present"
 assert 'id="v118-brand-dashboard-mobile"' in html and 'safe-area-inset-bottom' in html, "Mobile safe-area layout improvements must be present"
+
+assert 'نسخه ۱.۱.۹ · تغییرات' in html, "Header must show v1.1.9"
+assert '۱.۱.۹' in html and "تعداد کل مراجعه‌کنندگان" in html, "Changelog must document the customer KPI correction"
