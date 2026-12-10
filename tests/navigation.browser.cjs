@@ -66,7 +66,28 @@ const { chromium } = require("playwright");
       console.log("PASS menu -> panel:", name);
     }
 
-    console.log("PASS all " + names.length + " menu navigation browser checks");
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const groupName of ["registration", "definitions", "users"]) {
+      const group = page.locator('[data-nav-group="' + groupName + '"]');
+      await group.locator(".nav-group-toggle").click();
+      const popup = group.locator(".nav-submenu");
+      if (!(await popup.isVisible())) throw new Error("Mobile submenu did not open: " + groupName);
+      const child = popup.locator(".tab[data-tab]").first();
+      const target = await child.getAttribute("data-tab");
+      await child.click();
+      const mobileState = await page.evaluate(({ selected, groupName }) => ({
+        panelVisible: !document.getElementById("panel-" + selected).hidden,
+        groupClosed: !document.querySelector('[data-nav-group="' + groupName + '"]').classList.contains("is-open")
+      }), { selected: target, groupName });
+      if (!mobileState.panelVisible || !mobileState.groupClosed) {
+        throw new Error("Mobile submenu navigation failed for " + groupName + ": " + JSON.stringify(mobileState));
+      }
+    }
+    const mobileCopyright = await page.locator(".mobile-copyright").innerText();
+    if (!mobileCopyright.includes("Copyright") || !mobileCopyright.includes("All rights reserved")) {
+      throw new Error("Mobile copyright text is not visible: " + mobileCopyright);
+    }
+    console.log("PASS all desktop navigation checks and mobile submenu/copyright checks");
   } finally {
     await browser.close();
   }
