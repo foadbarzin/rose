@@ -11,3 +11,13 @@
 
 ## Earlier development
 - Initial clinic APIs and interface, authentication, permissions, invoices, expenses, commissions, audit logging, and PWA shell were developed on the feature branch.
+
+## 1.1.8 — Dashboard first-load reliability, release identity, and copyright (2026-12-10 | 1405/09/19)
+- Initialize the current Jalali month start/end before the first dashboard request after login.
+- Add a defensive date-bound initializer so empty dashboard filters are never sent to the API.
+- Replace fail-fast initial loading with `Promise.allSettled`; one failed panel no longer prevents other panels from loading.
+- Surface dashboard API errors in the dashboard status and connection indicator instead of masking request failures as zero-valued metrics.
+- Synchronize the visible version chip and the Worker health endpoint to version 1.1.8.
+- Add a dated release entry with exact user-facing change details.
+- Add the White Rose Clinic copyright notice and the exact attribution `Powered by Foad Barzin`, plus a live Persian calendar date in the footer.
+- Refine the mobile report toolbar, KPI card sizing, numeric alignment, error messaging, and footer layout.
