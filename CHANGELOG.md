@@ -1,3 +1,7 @@
+## 1.2.2 — 2026-12-10
+- Made the “Foad Barzin” name clickable to https://t.me/FoadBarzin in both mobile and desktop Powered by credits, while preserving the page-bottom creator link.
+- No layout, navigation, database, data, Jalali date logic, permissions or financial calculations changed.
+
 ## 1.2.1 — 2026-12-10
 - Normalized Persian/Arabic digits, bidi marks and common separators in Jalali dashboard date inputs.
 - Fixed the report end-date formatter typo that left the Jalali end date unset; normalized Persian/Arabic digits, bidi marks and common separators, and restored the current range when either value is empty or malformed.
