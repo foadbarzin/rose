@@ -36,10 +36,11 @@ const { chromium } = require("playwright");
       "doctors", "operators", "expenses", "users", "password"];
     for (const name of names) {
       const button = page.locator('.sidebar-nav .tab[data-tab="' + name + '"]');
-      const nested = await button.evaluate(el => !!el.closest(".nav-submenu"));
-      if (nested) {
-        const group = button.locator("xpath=ancestor::div[contains(@class,'nav-group')][1]");
-        await group.locator(":scope > .nav-group-toggle").click();
+      const groupName = await button.evaluate(el => el.closest(".nav-group")?.dataset.navGroup || null);
+      if (groupName) {
+        const group = page.locator('[data-nav-group="' + groupName + '"]');
+        const isOpen = await group.evaluate(el => el.classList.contains("is-open"));
+        if (!isOpen) await group.locator(".nav-group-toggle").click();
       }
       await button.click();
       const state = await page.evaluate((selected) => {
