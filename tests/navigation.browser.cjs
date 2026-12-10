@@ -47,11 +47,13 @@ const { chromium } = require("playwright");
           targetVisible: !!target && !target.hidden &&
             getComputedStyle(target).display !== "none" && target.getClientRects().length > 0,
           navActive: !!nav && nav.classList.contains("active"),
-          heading: document.querySelector(".workspace .top h1")?.textContent.trim()
+          heading: document.querySelector(".workspace .top h1")?.textContent.trim(),
+          scrollY: window.scrollY,
+          orphanDashboardCount: document.querySelectorAll(".workspace > .grid, .workspace > .card:not(.panel .card)").length
         };
       }, name);
       if (state.visible.length !== 1 || state.visible[0] !== "panel-" + name ||
-          !state.targetVisible || !state.navActive) {
+          !state.targetVisible || !state.navActive || state.scrollY !== 0 || state.orphanDashboardCount !== 0) {
         throw new Error("Navigation failed for " + name + ": " + JSON.stringify(state));
       }
       console.log("PASS menu -> panel:", name);
