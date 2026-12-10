@@ -99,7 +99,7 @@ assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoi
 # Dashboard must initialize a valid Jalali month range before its first API request.
 _enter = html[html.index("async function enter()"):html.index("function showTab(", html.index("async function enter()"))]
 assert 'setDashboardDates("month");await refreshAll()' in _enter, "Dashboard date bounds must be initialized before the first load"
-assert 'نسخه ۱.۱.۷ · تغییرات' in html, "Visible app version chip must match the active release"
+assert 'نسخه ۱.۱.۸ · تغییرات' in html, "Visible app version chip must match the active release"
 assert html.count('Powered by <strong>Foad Barzin</strong>') == 1, "Show one consistent Powered by attribution"
 assert 'command-logo' in html and 'لوگوی کلینیک رز سفید' in html, "Clinic logo must appear in the responsive app header"
 assert 'jobs.push(refreshDashboard())' in html and 'Promise.allSettled(jobs)' in html, "Dashboard errors must be visible without blocking other sections"
