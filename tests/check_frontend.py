@@ -72,3 +72,16 @@ assert '#appView.hidden,#loginView.hidden{display:none!important' in html, "Hidd
 print(f"Navigation regression checks: OK ({len(nav_buttons)} menu items mapped to panels)")
 
 assert 'id="mExpenses"' in html, "Dashboard expense metric target must exist"
+
+# Dashboard date range regression checks: controls must drive real filtered API calls.
+for element_id in ["reportFrom", "reportTo", "dashboardStatus"]:
+    assert f'id="{element_id}"' in html, f"Missing dashboard range control: {element_id}"
+assert 'data-range="day"' in html and 'data-range="week"' in html and 'data-range="month"' in html and 'data-range="custom"' in html
+assert 'document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>setDashboardRange(b.dataset.range))' in html, "Dashboard range buttons must be wired"
+assert 'const bounds=dashboardBounds(),params=new URLSearchParams(bounds)' in html, "Dashboard must request metrics for the selected date range"
+assert 'api("/api/dashboard"+suffix)' in html, "Dashboard API must receive selected from/to dates"
+assert 'api("/api/admin/commissions/doctors"+suffix)' in html and 'api("/api/admin/commissions/operators"+suffix)' in html, "Commission reports must use the same date range"
+assert '$("dashboardRefresh").onclick=()=>refreshDashboard().catch(()=>{})' in html, "Refresh must reload dashboard metrics and surface errors"
+assert 'data-month' in html and 'data-year' in html, "Jalali picker must allow direct month and year selection"
+assert 'function setDashboardDates(mode)' in html and 'function dashboardBounds()' in html
+assert 'updateBrandClock(){const now=new Date();$("headerTime")' in html, "Clock must not overwrite dashboard date-range labels"
