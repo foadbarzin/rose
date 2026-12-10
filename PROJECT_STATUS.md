@@ -1,7 +1,7 @@
 # Rose Finance - Project Status
 
-Last updated: 2026-12-08
-Current code version: 0.2.0
+Last updated: 2026-12-10
+Current code version: 1.2.0
 Default branch: main
 
 ## Confirmed in GitHub
@@ -29,3 +29,9 @@ Default branch: main
 4. Implement proper user authentication and authorization (preferably Cloudflare Access JWT validation or a dedicated identity provider).
 5. Add request rate limiting, backup policy, reversal workflow and automated tests.
 6. Deploy to a staging Worker, run API/UI acceptance tests, then deploy production.
+
+
+## 1.2.0 release notes
+- Worker HTML bundle is synchronized with `public/index.html`.
+- Restored the approved gold logo image and corrected the mobile creator-credit placement.
+- Dashboard Jalali date range initialization is included in the deployed Worker HTML.

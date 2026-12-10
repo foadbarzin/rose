@@ -97,21 +97,33 @@ assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print v
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
 
 # Dashboard data and copyright/version regression checks (v1.1.8).
-assert "نسخه ۱.۱.۹ · تغییرات" in html, "Header version must match the release notes"
-assert '<strong>۱.۱.۹</strong>' in html, "Release dialog must show the current version"
+assert "نسخه ۱.۲.۰ · تغییرات" in html, "Header version must match the release notes"
+assert '<strong>۱.۲.۰</strong>' in html, "Release dialog must show the current version"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert "Powered by <strong>Foad Barzin</strong>" in html, "Powered by credit must be visible in the sidebar"
 assert ".powered-by{display:block!important" in html, "Powered by credit must remain visible on mobile"
-assert 'class="command-credit">Powered by Foad Barzin</small>' in html, "Powered by credit must be visible in the mobile header"
+assert '<span class="mobile-powered-by"> · Powered by <strong>Foad Barzin</strong></span>' in html, "Powered by credit must be visible at the bottom of the mobile page"
 assert "© 2026 White Rose Clinic" in html and "id=\"copyrightDate\"" in html, "Copyright and live date must be visible"
 assert "تاریخ چاپ:" in html and "Powered by Foad Barzin" in html, "Printed invoices must include copyright and print date"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۱.۹ · تغییرات" in html, "Header version must match current release"
-assert "data:image/webp;base64,UklGRrYXAABXRUJQVlA4IKoX" in html, "Approved gold line-art logo must be embedded"
+assert "نسخه ۱.۲.۰ · تغییرات" in html, "Header version must match current release"
+assert "data:image/jpeg;base64," in html, "Approved gold line-art logo must be embedded as a valid JPEG"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "© 2026 White Rose Clinic" in html and "تاریخ چاپ:" in html, "Copyright and print date must remain present"
 
 assert '<img class="command-logo" alt="نشان اصلی کلینیک رز سفید"' in html, "The approved logo must be visible in the command bar"
 assert ".command-logo{width:48px" in html, "Command-bar logo must have responsive styling"
+
+
+# v1.2.0: the Worker bundle must exactly match the maintained public HTML.
+assets_js = (root / "src" / "assets.js").read_text(encoding="utf-8")
+assets_match = re.match(r'export const HTML = ("(?:[^"\\\\]|\\\\.)*");', assets_js, flags=re.S)
+assert assets_match, "Worker HTML export could not be parsed"
+assert json.loads(assets_match.group(1)) == html, "Worker HTML bundle is stale; sync src/assets.js with public/index.html"
+assert 'setDashboardDates("month")' in html, "Dashboard Jalali range must be initialized before the first API request"
+assert "command-credit" not in html, "Creator credit must not be duplicated in the top header"
+assert '<div class="powered-by">Powered by <strong>Foad Barzin</strong></div>' in html, "Creator credit must remain at the bottom of the desktop sidebar"
+assert '<span class="mobile-powered-by"> · Powered by <strong>Foad Barzin</strong></span>' in html, "Creator credit must remain at the bottom on mobile"
+assert "White Rose Clinic · کلیه حقوق محفوظ است" in html and 'id="copyrightDate"' in html, "Copyright and live Persian date must remain in the page footer"
