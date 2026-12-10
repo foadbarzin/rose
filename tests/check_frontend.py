@@ -139,3 +139,5 @@ assert '$("reportTo").value=jalaliTextFromIso(isoTextFromDate(to))' in html, "Ja
 
 assert "Intl.DateTimeFormat(\"en-u-ca-persian-nu-latn\"" in html, "Jalali conversion must use the Persian calendar formatter"
 assert "function jalaliMonthLength(y,m){const start=jalaliGregorian(y,m,1)" in html, "Jalali month length must use the same calendar conversion"
+
+assert html.count('href="https://t.me/FoadBarzin"') >= 3, "Footer, mobile and desktop creator names must all link to Telegram"
