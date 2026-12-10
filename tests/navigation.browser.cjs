@@ -34,7 +34,7 @@ const { chromium } = require("playwright");
       const button = page.locator('.sidebar-nav .tab[data-tab="' + name + '"]');
       await button.click();
       const state = await page.evaluate((selected) => {
-        const panels = [...document.querySelectorAll("#appView .panel")];
+        const panels = [...document.querySelectorAll(".panel[id^=\"panel-\"]")];
         const visible = panels.filter(p =>
           !p.hidden && getComputedStyle(p).display !== "none" &&
           p.getClientRects().length > 0
