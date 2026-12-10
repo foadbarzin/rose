@@ -27,5 +27,7 @@ jobs:
           npx playwright install chromium
       - name: Test every navigation menu in Chromium
         run: node tests/navigation.browser.cjs
+      - name: Test logo, Jalali dates and mobile creator credit in Chromium
+        run: node tests/dashboard.browser.cjs
       - name: Validate White Rose Clinic schema and invariants
         run: python tests/check_clinic_schema.py
