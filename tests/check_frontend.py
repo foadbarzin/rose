@@ -50,8 +50,8 @@ assert html.count('class="panel active"') == 1, "Exactly one workspace panel mus
 assert 'button.onclick=()=>showTab(button.dataset.tab)' in html, (
     "Each menu button must receive a direct click handler"
 )
-assert 'document.querySelectorAll(".workspace .panel")' in html, (
-    "showTab must enumerate workspace panels"
+assert 'document.querySelectorAll("#appView .panel")' in html, (
+    "showTab must enumerate every application panel"
 )
 assert 'panel.style.setProperty("display",active?"block":"none","important")' in html, (
     "showTab must explicitly synchronize panel display state"
@@ -66,4 +66,6 @@ assert 'addEventListener("click",event=>{const button=event.target.closest("butt
     "Fragile delegated navigation handler must not return"
 )
 assert 'id="navigation-regression-v111"' in html, "Navigation regression CSS missing"
+assert 'id="login-and-panel-visibility-fix"' in html, "Login visibility hardening CSS missing"
+assert '#appView.hidden{display:none!important' in html, "App must remain hidden before login"
 print(f"Navigation regression checks: OK ({len(nav_buttons)} menu items mapped to panels)")
