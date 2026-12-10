@@ -1,3 +1,32 @@
+## 1.2.3 — 2026-12-10
+- Standardized the app-wide footer copyright as “© [current year] White Rose Clinic · کلیه حقوق محفوظ است” with a live Persian date.
+- Preserved copyright at the bottom of the app and sidebar; made the creator name in printed invoices clickable to Telegram.
+- All visible “Foad Barzin” creator credits open https://t.me/FoadBarzin.
+- No menus, dashboard layout, logo artwork, database records, or financial calculations changed.
+
+## 1.2.2 — 2026-12-10
+- Made the “Foad Barzin” name clickable to https://t.me/FoadBarzin in both mobile and desktop Powered by credits, while preserving the page-bottom creator link.
+- No layout, navigation, database, data, Jalali date logic, permissions or financial calculations changed.
+
+## 1.2.1 — 2026-12-10
+- Normalized Persian/Arabic digits, bidi marks and common separators in Jalali dashboard date inputs.
+- Fixed the report end-date formatter typo that left the Jalali end date unset; normalized Persian/Arabic digits, bidi marks and common separators, and restored the current range when either value is empty or malformed.
+- Added browser-level checks for the real embedded logo, Jalali date conversion/defaults, and mobile creator-credit placement.
+- No navigation, visual layout, database, stored records, permissions or financial calculations changed.
+
+## 1.2.0 — 2026-12-10
+- Replaced the truncated embedded logo with a verified WebP logo from the user's supplied project assets.
+- Removed the mobile header credit under the title and restored “Powered by Foad Barzin” at the bottom navigation area; desktop sidebar credit remains at its original bottom position.
+- Made dashboard date-range initialization resilient: initialize the current Jalali month after digit localization and recover missing range values before API requests.
+- Preserved the page-bottom copyright footer and Telegram creator link.
+- No navigation, database schema, stored data, permissions, or financial calculations changed.
+
+## 1.0.1 — 2026-12-10
+- Changed the footer product label to «اپ مالی».
+- Made “Foad Barzin” a keyboard-accessible link to https://t.me/FoadBarzin; opens Telegram in a new tab/window with safe rel attributes.
+- Added matching footer styling to the source HTML and deployed Worker HTML bundle.
+- No database schema, records, authentication, or financial calculations changed.
+
 # Changelog
 
 ## 1.0.0 — White Rose Clinic replacement
