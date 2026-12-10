@@ -133,3 +133,6 @@ assert 'enablePersianDigits();setDashboardDates("month")' in html, "Jalali dates
 assert 'href="https://t.me/FoadBarzin"' in html, "Creator footer link must open the requested Telegram profile"
 
 assert "const normalize=v=>faDigits(v).replace" in html, "Dashboard date fields must normalize Persian/Arabic digits and direction marks"
+
+assert "jalaliTextFromDate" not in html, "Jalali range setter must not call the undefined date formatter"
+assert '$("reportTo").value=jalaliTextFromIso(isoTextFromDate(to))' in html, "Jalali end date must use the existing ISO-to-Jalali formatter"
