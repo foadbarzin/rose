@@ -95,3 +95,11 @@ assert 'data-invoice-print="' in html and 'data-invoice-view="' in html, "Recent
 assert 'async function printInvoice(id)' in html and 'function invoicePrintHtml(d)' in html, "Invoice print view must be implemented"
 assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print view must include printing and the clinic logo"
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
+
+# Release 1.1.8: dashboard load feedback, copyright, date and mobile-safe UX.
+assert 'نسخه ۱.۱.۸ · تغییرات' in html, "Header must show the current release version"
+assert '<strong>۱.۱.۸</strong><small>۱۴۰۵/۰۹/۱۹</small>' in html, "Release history must show version and Persian release date"
+assert 'refreshDashboard());' in html and 'jobs.push(loadDashboard())' not in html, "Initial dashboard load must use visible refresh/error feedback"
+assert 'id="appCopyrightFooter"' in html, "A single visible app copyright footer must exist"
+assert '© 2026 White Rose Clinic' in html and 'Powered by <strong>Foad Barzin</strong>' in html, "Copyright and exact Powered by credit must be present"
+assert 'id="v118-brand-dashboard-mobile"' in html and 'safe-area-inset-bottom' in html, "Mobile safe-area layout improvements must be present"
