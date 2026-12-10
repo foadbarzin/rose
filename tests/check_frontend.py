@@ -67,5 +67,6 @@ assert 'addEventListener("click",event=>{const button=event.target.closest("butt
 )
 assert 'id="navigation-regression-v111"' in html, "Navigation regression CSS missing"
 assert 'id="login-and-panel-visibility-fix"' in html, "Login visibility hardening CSS missing"
-assert '#appView.hidden{display:none!important' in html, "App must remain hidden before login"
+assert 'body:not(.authenticated) #appView{display:none!important' in html, "App must remain hidden before login"
+assert '#appView.hidden,#loginView.hidden{display:none!important' in html, "Hidden views must not render"
 print(f"Navigation regression checks: OK ({len(nav_buttons)} menu items mapped to panels)")
