@@ -95,3 +95,12 @@ assert 'data-invoice-print="' in html and 'data-invoice-view="' in html, "Recent
 assert 'async function printInvoice(id)' in html and 'function invoicePrintHtml(d)' in html, "Invoice print view must be implemented"
 assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print view must include printing and the clinic logo"
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
+
+# Dashboard data and copyright/version regression checks (v1.1.8).
+assert "نسخه ۱.۱.۸ · تغییرات" in html, "Header version must match the release notes"
+assert '<strong>۱.۱.۸</strong>' in html, "Release dialog must show the current version"
+assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
+assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
+assert "Powered by <strong>Foad Barzin</strong>" in html, "Powered by credit must be visible in the sidebar"
+assert "© 2026 White Rose Clinic" in html and "id=\"copyrightDate\"" in html, "Copyright and live date must be visible"
+assert "تاریخ چاپ:" in html and "Powered by Foad Barzin" in html, "Printed invoices must include copyright and print date"
