@@ -87,6 +87,12 @@ const { chromium } = require("playwright");
       throw new Error("Dashboard did not initialize a valid current Jalali month: " + JSON.stringify(dateCheck));
     }
     console.log("PASS dashboard initializes non-empty current Jalali month bounds:", dateBounds.from, "to", dateBounds.to);
+    const knownJalaliDate = await page.evaluate(() => jalaliToIso("۱۴۰۵/۰۹/۱۹"));
+    if (knownJalaliDate !== "2026-12-10") {
+      throw new Error("Jalali-to-Gregorian conversion failed for 1405/09/19: " + knownJalaliDate);
+    }
+    console.log("PASS Jalali calendar conversion 1405/09/19 -> 2026-12-10");
+
     console.log("PASS all " + names.length + " menu navigation browser checks");
   } finally {
     await browser.close();
