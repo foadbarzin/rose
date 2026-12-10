@@ -1,3 +1,8 @@
+## 1.2.6 — 2026-12-10
+- Made merged navigation groups synchronize open/closed state, `aria-expanded`, submenu visibility and responsive display explicitly, preventing CSS cascade differences from hiding menus on desktop or mobile.
+- Replaced isolated/synthetic navigation testing with Chromium checks that execute the complete production HTML and inline scripts, click every desktop destination and every mobile submenu child, and verify copyright visibility.
+- Bumped the PWA shell cache to force installed clients to fetch the updated navigation and copyright UI.
+
 ## 1.2.5 — 2026-12-10
 - Replaced per-button navigation wiring with one delegated click handler registered before app initialization, covering desktop and mobile group toggles and child-page navigation.
 - Ensured hidden navigation groups and entries remain hidden despite sidebar layout CSS.
