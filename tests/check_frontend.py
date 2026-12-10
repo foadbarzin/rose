@@ -103,7 +103,7 @@ assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by dat
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert "Powered by <strong>Foad Barzin</strong>" in html, "Powered by credit must be visible in the sidebar"
 assert ".powered-by{display:block!important" in html, "Powered by credit must remain visible on mobile"
-assert 'class="command-credit">Powered by Foad Barzin</small>' in html, "Powered by credit must be visible in the mobile header"
+assert '<span class="mobile-powered-by"> · Powered by <strong>Foad Barzin</strong></span>' in html, "Powered by credit must be visible at the bottom of the mobile page"
 assert "© 2026 White Rose Clinic" in html and "id=\"copyrightDate\"" in html, "Copyright and live date must be visible"
 assert "تاریخ چاپ:" in html and "Powered by Foad Barzin" in html, "Printed invoices must include copyright and print date"
 
