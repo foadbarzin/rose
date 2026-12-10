@@ -1,3 +1,9 @@
+## 1.2.0 — 2026-12-10
+- Fixed the deployed dashboard by synchronizing `src/assets.js` with the current `public/index.html`; the Worker had been serving a stale HTML bundle missing Jalali report-date initialization.
+- Restored the approved gold clinic logo from the saved original image asset; replaced the corrupted/truncated embedded WebP data with a valid JPEG data URI in header, login, and invoice views.
+- Removed the duplicate creator credit from the top header. Kept “Powered by Foad Barzin” at the bottom of the desktop sidebar and at the bottom of the mobile page.
+- Kept the White Rose Clinic identity, menu structure, dashboard layout, data, and existing copyright/date footer; no database records or financial calculations changed.
+
 # Changelog
 
 ## 1.0.0 — White Rose Clinic replacement
