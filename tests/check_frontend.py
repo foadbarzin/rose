@@ -102,7 +102,7 @@ assert "نسخه ۱.۲.۲ · تغییرات" in html, "Header version must match
 assert '<strong>۱.۲.۲</strong>' in html, "Release dialog must show the current version"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
-assert "Powered by <strong>Foad Barzin</strong>" in html, "Powered by credit must be visible in the sidebar"
+assert 'class="powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must remain visible in the sidebar"
 assert ".powered-by{display:block!important" in html, "Powered by credit must remain visible on mobile"
 assert 'class="mobile-powered-by">Powered by <strong>Foad Barzin</strong>' in html, "Powered by credit must be restored above the mobile navigation"
 assert 'class="command-credit">Powered by Foad Barzin</small>' not in html, "Creator credit must not be placed under the mobile header title"
