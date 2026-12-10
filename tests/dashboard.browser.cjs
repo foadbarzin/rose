@@ -1,0 +1,55 @@
+const fs = require("node:fs");
+const http = require("node:http");
+const { chromium } = require("playwright");
+
+(async () => {
+  const html = fs.readFileSync("public/index.html", "utf8");
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+    res.end(html);
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const port = server.address().port;
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.goto("http://127.0.0.1:" + port + "/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => typeof window.jalaliToIso === "function" && document.querySelector("#reportFrom")?.value);
+    await page.waitForFunction(() => [...document.querySelectorAll(".brand-logo,.command-logo,.login-brand img")].every(img => img.complete && img.naturalWidth > 0));
+    const result = await page.evaluate(() => {
+      document.body.classList.add("authenticated");
+      document.querySelector("#appView").classList.remove("hidden");
+      const from = document.querySelector("#reportFrom");
+      const to = document.querySelector("#reportTo");
+      from.value = "\u200e۱۴۰۵/۰۹/۱۷\u200e";
+      to.value = "۱۴۰۵/۰۹/۱۹";
+      const normalized = dashboardBounds();
+      from.value = "";
+      to.value = "";
+      const fallback = dashboardBounds();
+      const credit = document.querySelector(".mobile-powered-by");
+      const rect = credit.getBoundingClientRect();
+      return {
+        normalized, fallback,
+        logos: [...document.querySelectorAll(".brand-logo,.command-logo,.login-brand img")].map(x => x.naturalWidth),
+        headerCredit: !!document.querySelector(".command-credit"),
+        mobileCredit: getComputedStyle(credit).display !== "none" && rect.width > 0 && rect.top > innerHeight / 2,
+        copyright: !!document.querySelector("footer.app-copyright")
+      };
+    });
+    if (result.normalized.from !== "2026-12-08" || result.normalized.to !== "2026-12-10") {
+      throw new Error("Jalali normalization failed: " + JSON.stringify(result.normalized));
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(result.fallback.from) || !/^\d{4}-\d{2}-\d{2}$/.test(result.fallback.to)) {
+      throw new Error("Empty date fallback failed: " + JSON.stringify(result.fallback));
+    }
+    if (!result.logos.length || result.logos.some(width => width <= 0)) throw new Error("Logo load failed: " + JSON.stringify(result.logos));
+    if (result.headerCredit || !result.mobileCredit || !result.copyright) {
+      throw new Error("Mobile credit/copyright layout failed: " + JSON.stringify(result));
+    }
+    console.log("PASS logo loading, Jalali date normalization/defaults and mobile creator credit");
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+})().catch(error => { console.error(error); process.exit(1); });
