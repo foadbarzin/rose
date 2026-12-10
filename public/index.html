@@ -600,7 +600,7 @@ body>header .brand{color:#FFFDF5!important}
 #appView .sidebar-nav .tab{cursor:pointer;pointer-events:auto}
 </style>
 <style id="login-and-panel-visibility-fix">
-#appView.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:not(.authenticated) .app-shell{display:none!important}\n#appView.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #loginView.hidden{display:none!important}
 #appView:not(.hidden){visibility:visible!important;pointer-events:auto!important}
 </style>
@@ -747,11 +747,11 @@ function setErr(id,msg){$(id).textContent=msg||""}
 async function api(path,opts={}){const res=await fetch(path,{...opts,headers:{"content-type":"application/json","authorization":"Bearer "+token,...(opts.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok||data.ok===false)throw new Error(data.message||"خطا در ارتباط با سرور");return data}
 async function bootstrap(){setErr("setupError","");try{const body={bootstrap_secret:$("bootstrapSecret").value,username:$("setupUsername").value.trim(),display_name:$("setupDisplayName").value.trim(),password:$("setupPassword").value};const r=await fetch("/api/setup",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.message||"راه‌اندازی ناموفق");$("username").value=body.username;$("password").value=body.password;$("setupPanel").classList.add("hidden");$("bootstrapSecret").value="";alert("مدیر اصلی ایجاد شد. اکنون با نام کاربری و رمز انتخابی وارد شوید.")}catch(e){setErr("setupError",e.message)}}
 async function login(){setErr("loginError","");try{const r=await fetch("/api/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({username:$("username").value.trim(),password:$("password").value})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.message||"ورود ناموفق");token=d.token;me=d.user;sessionStorage.setItem("wr_session",token);sessionStorage.setItem("wr_user",JSON.stringify(me));await enter()}catch(e){setErr("loginError",e.message)}}
-async function enter(){$("headerUser").textContent=me?.display_name||"مدیر سامانه"; $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("welcome").textContent="خوش آمدید، "+me.display_name+" · "+(me.role==="admin"?"مدیر سامانه":"کاربر");$("passwordNotice").classList.toggle("hidden",!me.must_change_password);if(me.must_change_password){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}await refreshAll()}
+async function enter(){document.body.classList.add("authenticated");$("headerUser").textContent=me?.display_name||"مدیر سامانه"; $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("welcome").textContent="خوش آمدید، "+me.display_name+" · "+(me.role==="admin"?"مدیر سامانه":"کاربر");$("passwordNotice").classList.toggle("hidden",!me.must_change_password);if(me.must_change_password){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}await refreshAll()}
 function showTab(name){
  const target=document.getElementById("panel-"+name);
  if(!target)return false;
- const panels=Array.from(document.querySelectorAll("#appView .panel"));
+ const panels=Array.from(document.querySelectorAll(".panel[id^=\"panel-\"]"));
  if(!panels.includes(target))return false;
  panels.forEach(panel=>{
   const active=panel===target;
