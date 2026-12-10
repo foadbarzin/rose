@@ -70,7 +70,7 @@ const { chromium } = require("playwright");
     await page.addScriptTag({ content: `
       const $ = id => document.getElementById(id);
       const toPersianDigits = value => String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
-      ` + dateLogic + "\\n" + dashboardDateLogic });
+      ` + dateLogic + "\n" + dashboardDateLogic });
     const dateBounds = await page.evaluate(() => {
       $("reportFrom").value = "";
       $("reportTo").value = "";
