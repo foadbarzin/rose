@@ -108,3 +108,6 @@ assert 'Powered by <strong>Foad Barzin</strong>' in html, "Required product attr
 assert 'id="footerDate"' in html and 'function updateCopyrightDate()' in html, "Footer must display the current Persian date"
 
 assert 'const div=(a,b)=>Math.trunc(a/b),mod=(a,b)=>a-Math.trunc(a/b)*b' in html, "Jalali Gregorian conversion must use truncation toward zero for signed offsets"
+
+assert 'white-rose-shell-v6' in (root / "public" / "sw.js").read_text(encoding="utf-8"), "PWA cache must be versioned to refresh installed clients"
+assert 'white-rose-shell-v6' in (root / "src" / "assets.js").read_text(encoding="utf-8"), "Bundled service worker must match the PWA cache release"
