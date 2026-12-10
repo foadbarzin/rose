@@ -101,8 +101,8 @@ assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print v
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
 
 # Dashboard data and copyright/version regression checks (v1.1.8).
-assert "نسخه ۱.۲.۳ · تغییرات" in html, "Header version must match the release notes"
-assert '<strong>۱.۲.۳</strong>' in html, "Release dialog must show the current version"
+assert "نسخه ۱.۲.۴ · تغییرات" in html, "Header version must match the release notes"
+assert '<strong>۱.۲.۴</strong>' in html, "Release dialog must show the current version"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert 'class="powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must remain visible in the sidebar"
@@ -110,11 +110,11 @@ assert ".powered-by{display:block!important" in html, "Powered by credit must re
 assert 'class="mobile-powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must be restored above the mobile navigation"
 assert 'class="command-credit">Powered by Foad Barzin</small>' not in html, "Creator credit must not be placed under the mobile header title"
 assert 'id="mobile-powered-by-v120"' in html, "Mobile creator credit positioning styles must be present"
-assert '© <span id="copyrightYear">2026</span> White Rose Clinic · کلیه حقوق محفوظ است' in html and 'id="copyrightDate"' in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright, live date and clickable creator link must be visible"
+assert 'Copyright © <span id="copyrightYear">2026</span> White Rose Clinic · All rights reserved · کلیه حقوق محفوظ است' in html and 'id="copyrightDate"' in html and 'href="https://t.me/FoadBarzin"' in html, "Explicit copyright, live date and clickable creator link must be visible"
 assert "تاریخ چاپ:" in html and 'Powered by <a href="https://t.me/FoadBarzin"' in html, "Printed invoices must include copyright, print date and clickable creator link"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۲.۳ · تغییرات" in html, "Header version must match current release"
+assert "نسخه ۱.۲.۴ · تغییرات" in html, "Header version must match current release"
 assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "White Rose Clinic · کلیه حقوق محفوظ است" in html and "تاریخ چاپ:" in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright and clickable print creator link must remain present"
