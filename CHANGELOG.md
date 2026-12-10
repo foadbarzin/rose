@@ -1,6 +1,6 @@
 ## 1.2.1 — 2026-12-10
 - Normalized Persian/Arabic digits, bidi marks and common separators in Jalali dashboard date inputs.
-- Validated both date strings and restored the current Jalali range before API requests when either value is empty or malformed.
+- Fixed the report end-date formatter typo that left the Jalali end date unset; normalized Persian/Arabic digits, bidi marks and common separators, and restored the current range when either value is empty or malformed.
 - Added browser-level checks for the real embedded logo, Jalali date conversion/defaults, and mobile creator-credit placement.
 - No navigation, visual layout, database, stored records, permissions or financial calculations changed.
 
