@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
   const fixture = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.setContent(fixture, { waitUntil: "domcontentloaded" });
     const initial = await page.evaluate(() => ({
       loginVisible: getComputedStyle(document.querySelector("#loginView")).display !== "none",
@@ -27,12 +27,21 @@ const { chromium } = require("playwright");
       document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button => {
         button.onclick = () => showTab(button.dataset.tab);
       });
+      document.querySelectorAll(".sidebar-nav .nav-group-toggle").forEach(button => {
+        button.onclick = () => button.closest(".nav-group").classList.toggle("is-open");
+      });
     ` });
 
     const names = ["overview", "invoices", "customers", "commissions", "services",
       "doctors", "operators", "expenses", "users", "password"];
     for (const name of names) {
       const button = page.locator('.sidebar-nav .tab[data-tab="' + name + '"]');
+      const groupName = await button.evaluate(el => el.closest(".nav-group")?.dataset.navGroup || null);
+      if (groupName) {
+        const group = page.locator('[data-nav-group="' + groupName + '"]');
+        const isOpen = await group.evaluate(el => el.classList.contains("is-open"));
+        if (!isOpen) await group.locator(".nav-group-toggle").click();
+      }
       await button.click();
       const state = await page.evaluate((selected) => {
         const panels = [...document.querySelectorAll(".panel[id^=\"panel-\"]")];

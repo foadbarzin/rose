@@ -61,6 +61,23 @@ const { chromium } = require("playwright");
     if (!(await page.evaluate(() => window.__creditClicked))) {
       throw new Error("Mobile creator Telegram link did not receive a click");
     }
+    const menu = await page.evaluate(() => ({
+      copyright: document.querySelector(".app-copyright")?.textContent || "",
+      registrationChildren: [...document.querySelector('[data-nav-group="registration"] .nav-submenu').querySelectorAll("[data-tab]")].map(x => x.dataset.tab),
+      definitionChildren: [...document.querySelector('[data-nav-group="definitions"] .nav-submenu').querySelectorAll("[data-tab]")].map(x => x.dataset.tab),
+      userChildren: [...document.querySelector('[data-nav-group="users"] .nav-submenu').querySelectorAll("[data-tab]")].map(x => x.dataset.tab),
+      mobileLogout: !!document.querySelector("#mobileLogout .nav-ico"),
+      desktopLogout: !!document.querySelector("#sidebarLogout .logout-icon")
+    }));
+    if (!menu.copyright.includes("Copyright") || !menu.copyright.includes("All rights reserved")) throw new Error("Copyright wording missing");
+    if (menu.registrationChildren.join(",") !== "invoices,customers") throw new Error("Registration menu hierarchy failed: " + JSON.stringify(menu));
+    if (menu.definitionChildren.join(",") !== "services,doctors,operators,commissions") throw new Error("Definitions menu hierarchy failed: " + JSON.stringify(menu));
+    if (menu.userChildren.join(",") !== "users,password") throw new Error("Users menu hierarchy failed: " + JSON.stringify(menu));
+    if (!menu.mobileLogout || !menu.desktopLogout) throw new Error("Logout icon missing: " + JSON.stringify(menu));
+    await page.locator('[data-nav-group="definitions"] > .nav-group-toggle').click();
+    if (!(await page.locator('[data-nav-group="definitions"]').evaluate(el => el.classList.contains("is-open")))) throw new Error("Definitions submenu did not open");
+    await page.locator('[data-nav-group="definitions"] [data-tab="doctors"]').click();
+    if (!(await page.locator("#panel-doctors").evaluate(el => el.classList.contains("active")))) throw new Error("Nested doctors navigation failed");
     console.log("PASS logo loading, Jalali date normalization/defaults and mobile creator credit");
   } finally {
     await browser.close();
