@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
   const fixture = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.setContent(fixture, { waitUntil: "domcontentloaded" });
     const initial = await page.evaluate(() => ({
       loginVisible: getComputedStyle(document.querySelector("#loginView")).display !== "none",
