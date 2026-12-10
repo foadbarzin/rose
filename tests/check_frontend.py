@@ -50,7 +50,7 @@ assert html.count('class="panel active"') == 1, "Exactly one workspace panel mus
 assert 'button.onclick=()=>showTab(button.dataset.tab)' in html, (
     "Each menu button must receive a direct click handler"
 )
-assert 'document.querySelectorAll("#appView .panel")' in html, (
+assert 'document.querySelectorAll(".panel[id^=\\"panel-\\"]")' in html, (
     "showTab must enumerate every application panel"
 )
 assert 'panel.style.setProperty("display",active?"block":"none","important")' in html, (
