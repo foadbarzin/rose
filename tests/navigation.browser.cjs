@@ -34,8 +34,11 @@ const { chromium } = require("playwright");
       if (await group.count()) {
         const toggle = group.locator(":scope > .nav-group-toggle");
         if (!(await group.evaluate(el => el.classList.contains("is-open")))) await toggle.click();
-        if (!(await group.locator(".nav-submenu").isVisible())) {
-          throw new Error("Desktop submenu did not open for " + name);
+        const submenu = group.locator(".nav-submenu");
+        if (!(await submenu.isVisible()) ||
+            await toggle.getAttribute("aria-expanded") !== "true" ||
+            await submenu.getAttribute("aria-hidden") !== "false") {
+          throw new Error("Desktop submenu did not open accessibly for " + name);
         }
       }
       await button.click();
@@ -65,8 +68,10 @@ const { chromium } = require("playwright");
       const toggle = group.locator(":scope > .nav-group-toggle");
       await toggle.click();
       const popup = group.locator(".nav-submenu");
-      if (!(await popup.isVisible())) {
-        throw new Error("Mobile submenu did not open for " + groupName);
+      if (!(await popup.isVisible()) ||
+          await toggle.getAttribute("aria-expanded") !== "true" ||
+          await popup.getAttribute("aria-hidden") !== "false") {
+        throw new Error("Mobile submenu did not open accessibly for " + groupName);
       }
       const children = popup.locator(".tab[data-tab]");
       const count = await children.count();
@@ -79,9 +84,11 @@ const { chromium } = require("playwright");
         const state = await page.evaluate(({ selected, groupName }) => ({
           panelVisible: !!document.getElementById("panel-" + selected) &&
             !document.getElementById("panel-" + selected).hidden,
-          groupClosed: !document.querySelector('[data-nav-group="' + groupName + '"]').classList.contains("is-open")
+          groupClosed: !document.querySelector('[data-nav-group="' + groupName + '"]').classList.contains("is-open"),
+          expanded: document.querySelector('[data-nav-group="' + groupName + '"] > .nav-group-toggle').getAttribute("aria-expanded"),
+          submenuHidden: document.querySelector('[data-nav-group="' + groupName + '"] > .nav-submenu').getAttribute("aria-hidden")
         }), { selected, groupName });
-        if (!state.panelVisible || !state.groupClosed) {
+        if (!state.panelVisible || !state.groupClosed || state.expanded !== "false" || state.submenuHidden !== "true") {
           throw new Error("Mobile navigation failed for " + groupName + "/" + selected + ": " + JSON.stringify(state));
         }
       }
