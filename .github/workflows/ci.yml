@@ -24,7 +24,7 @@ jobs:
       - name: Install Chromium browser for navigation regression tests
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Test every navigation menu in Chromium
         run: node tests/navigation.browser.cjs
       - name: Validate White Rose Clinic schema and invariants
