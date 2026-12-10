@@ -1,3 +1,9 @@
+## 1.2.5 — 2026-12-10
+- Replaced per-button navigation wiring with one delegated click handler registered before app initialization, covering desktop and mobile group toggles and child-page navigation.
+- Ensured hidden navigation groups and entries remain hidden despite sidebar layout CSS.
+- Added a persistent mobile copyright line with explicit `Copyright ©` and `All rights reserved`, while retaining the page and sidebar copyright notices.
+- Updated browser regression checks to execute the production delegated navigation handler rather than synthetic click handlers.
+
 ## 1.2.4 — 2026-12-10
 - Added explicit `Copyright ©` and `All rights reserved` wording to the app footer and sidebar copyright notice; copyright years update dynamically.
 - Moved password change under the Users submenu.
