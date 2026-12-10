@@ -147,3 +147,5 @@ assert 'data-nav-group="registration"' in html and 'data-tab="customers"' in htm
 assert 'data-nav-group="definitions"' in html and all(x in html for x in ['data-tab="services"','data-tab="doctors"','data-tab="operators"','data-tab="commissions"']), "Definitions group must contain all definition sections"
 assert 'data-nav-group="users"' in html and 'data-tab="password"' in html, "Password change must be nested under Users"
 assert 'id="mobileLogout"' in html and '$("mobileLogout").onclick=()=>$("logoutBtn").click()' in html, "Mobile logout control must invoke the shared logout action"
+
+assert 'Copyright ©' in html and 'All rights reserved' in html, 'Explicit copyright wording must be present'
