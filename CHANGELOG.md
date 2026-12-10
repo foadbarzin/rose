@@ -20,5 +20,6 @@
 - Surface dashboard API errors in the dashboard status and connection indicator instead of masking request failures as zero-valued metrics.
 - Synchronize the visible version chip and the Worker health endpoint to version 1.1.8.
 - Add a dated release entry with exact user-facing change details.
+- Bump the PWA shell cache to v6 so installed iPhone/Safari clients discard the prior cached shell and fetch the current release.
 - Add the White Rose Clinic copyright notice and the exact attribution `Powered by Foad Barzin`, plus a live Persian calendar date in the footer.
 - Refine the mobile report toolbar, KPI card sizing, numeric alignment, error messaging, and footer layout.
