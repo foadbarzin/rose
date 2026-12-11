@@ -48,9 +48,11 @@ assert set(nav_buttons) == set(panel_ids), (
     f"Menu/panel mismatch: menu={sorted(nav_buttons)}, panels={sorted(panel_ids)}"
 )
 assert html.count('class="panel active"') == 1, "Exactly one workspace panel must be active initially"
-assert 'button.onclick=()=>showTab(button.dataset.tab)' in html, (
-    "Each menu button must receive a direct click handler"
-)
+assert "function bindNavigation(){" in html, "Direct navigation binder is missing"
+assert 'toggle.addEventListener("click"' in html, "Group toggles must have direct click listeners"
+assert 'button.addEventListener("click"' in html, "Menu items must have direct click listeners"
+assert 'setNavGroupOpen(group,open)' in html, "Group open/close state must be synchronized"
+assert 'setNavGroupOpen(button.closest(".nav-group"),false)' in html, "Mobile submenu must close after selection"
 assert 'document.querySelectorAll(".panel[id^=\\"panel-\\"]")' in html, (
     "showTab must enumerate every application panel"
 )
@@ -63,9 +65,10 @@ assert 'panel.hidden=!active' in html, (
 assert 'panel.classList.toggle("active",active)' in html, (
     "showTab must activate only the selected panel"
 )
-assert 'addEventListener("click",event=>{const button=event.target.closest("button[data-tab]")' not in html, (
-    "Fragile delegated navigation handler must not return"
+assert "// One delegated handler is registered before app initialization." not in html, (
+    "Capture-phase delegated navigation handler must not return"
 )
+assert 'data-nav-group="registration"' in html and 'data-nav-group="definitions"' in html and 'data-nav-group="users"' in html, "All merged navigation groups must exist"
 assert 'id="navigation-regression-v111"' in html, "Navigation regression CSS missing"
 assert 'id="login-and-panel-visibility-fix"' in html, "Login visibility hardening CSS missing"
 assert 'body:not(.authenticated) #appView{display:none!important' in html, "App must remain hidden before login"
@@ -98,8 +101,8 @@ assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print v
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
 
 # Dashboard data and copyright/version regression checks (v1.1.8).
-assert "نسخه ۱.۲.۳ · تغییرات" in html, "Header version must match the release notes"
-assert '<strong>۱.۲.۳</strong>' in html, "Release dialog must show the current version"
+assert "نسخه ۱.۲.۷ · تغییرات" in html, "Header version must match the release notes"
+assert '<strong>۱.۲.۷</strong>' in html, "Release dialog must show the current version"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert 'class="powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must remain visible in the sidebar"
@@ -111,7 +114,7 @@ assert '© <span id="copyrightYear">2026</span> White Rose Clinic · کلیه ح
 assert "تاریخ چاپ:" in html and 'Powered by <a href="https://t.me/FoadBarzin"' in html, "Printed invoices must include copyright, print date and clickable creator link"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۲.۳ · تغییرات" in html, "Header version must match current release"
+assert "نسخه ۱.۲.۷ · تغییرات" in html, "Header version must match current release"
 assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "White Rose Clinic · کلیه حقوق محفوظ است" in html and "تاریخ چاپ:" in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright and clickable print creator link must remain present"
