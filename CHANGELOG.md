@@ -1,3 +1,11 @@
+## 1.3.0 — 2026-12-11
+- Removed duplicate logout actions from the bottom navigation and sidebar; the workspace header logout remains the single exit action.
+- Reworked mobile submenus into compact, titled two-column panels with a close control, smaller consistent actions and clearer active states.
+- Unified desktop navigation spacing, typography, group toggles and nested submenu styling.
+- Balanced the five primary mobile navigation destinations across the bottom bar.
+- Added navigation regression checks for submenu headers, duplicate logout removal, active states and viewport geometry.
+- No D1 schema, users, invoices, permissions, financial calculations or authentication behavior changed.
+
 ## 1.2.9 — 2026-12-11
 - Unified dimensions, typography, borders and active/hover feedback for grouped and standalone navigation items.
 - Made open groups visibly active and kept the selected page highlighted.
