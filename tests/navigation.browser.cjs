@@ -22,8 +22,9 @@ async function runViewport(browser,width,height,mobile){
    await toggle.click();assert(await group.evaluate(e=>e.classList.contains("is-open")),"Group did not open "+data.id);assert(await visible(submenu),"Submenu hidden "+data.id);
    assert(await submenu.locator(".nav-submenu-heading").count()===1,"Submenu must have a titled header "+data.id);
    assert(await toggle.evaluate(e=>e.classList.contains("active")),"Open group must receive active state "+data.id);
-   const pos=await submenu.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}});
+   const pos=await submenu.evaluate(e=>{const r=e.getBoundingClientRect();const nav=document.querySelector("#appView .sidebar-nav").getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,navTop:nav.top}});
    assert(pos.top>=0&&pos.bottom<=height&&pos.left>=0&&pos.right<=width,"Submenu outside viewport "+JSON.stringify(pos));
+   if(compactViewport){assert(pos.width<=360&&pos.height<=190,"Mobile submenu must remain compact "+JSON.stringify(pos));assert(pos.bottom<=pos.navTop+1,"Mobile submenu must sit above bottom navigation "+JSON.stringify(pos));}
    await toggle.click();assert(!(await group.evaluate(e=>e.classList.contains("is-open"))),"Group did not close "+data.id);
    await toggle.click();assert(await visible(submenu),"Group did not reopen "+data.id);
    for(const name of data.tabs){
