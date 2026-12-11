@@ -758,7 +758,17 @@ body:not(.authenticated) .app-shell{display:none!important}
  #appView .sidebar-nav .mobile-logout{display:none!important}
  #appView .workspace{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 }
-@media(orientation:landscape) and (max-height:500px) and (max-width:900px){.nav-submenu-portal{bottom:12px!important;left:12px!important;right:244px!important;max-height:calc(100dvh - 24px)!important}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:900px){
+ #appView .sidebar-nav{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:4px!important;overflow:visible!important}
+ #appView .sidebar-nav>.tab,#appView .sidebar-nav>.nav-group{flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important}
+ #appView .sidebar-nav>.tab{min-height:40px!important;flex-direction:row!important;justify-content:flex-start!important;font-size:11px!important;padding:7px 9px!important}
+ #appView .sidebar-nav>.nav-group{display:flex!important;flex-direction:column!important;position:relative!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle{width:100%!important;height:auto!important;min-height:40px!important;flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;font-size:11px!important;padding:7px 9px!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle .nav-caret{display:block!important}
+ #appView .sidebar-nav .nav-submenu:not(.nav-submenu-portal){position:static!important;display:none!important;grid-template-columns:1fr!important;width:auto!important;max-height:none!important;overflow:visible!important;margin:3px 7px 5px 0!important;padding:4px 7px 4px 0!important;border:0!important;border-right:1px solid rgba(233,210,155,.45)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ #appView .sidebar-nav .nav-group.is-open .nav-submenu:not(.nav-submenu-portal){display:flex!important;flex-direction:column!important}
+ .nav-submenu-portal{bottom:12px!important;left:12px!important;right:244px!important;max-height:calc(100dvh - 24px)!important}
+}
 @media(min-width:761px){.nav-submenu-portal{position:static!important;display:flex!important;max-height:none!important;max-width:none!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;padding:4px 10px 4px 0!important;margin:4px 13px 8px 0!important}.nav-submenu-heading{display:none!important}}
 </style>
 </head>
