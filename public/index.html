@@ -670,6 +670,62 @@ body:not(.authenticated) .app-shell{display:none!important}
  #appView .mobile-powered-by{display:none!important}
 }
 </style>
+
+<style id="navigation-consistency-landscape-v129">
+/* Unified menu geometry and explicit active feedback across every navigation item. */
+#appView .sidebar-nav>.tab,
+#appView .sidebar-nav>.nav-group>.nav-group-toggle{
+ box-sizing:border-box!important;font-family:'Vazirmatn',sans-serif!important;
+ font-weight:700!important;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease!important;
+}
+#appView .sidebar-nav>.nav-group>.nav-group-toggle{min-height:49px!important;border-radius:11px!important}
+#appView .sidebar-nav>.nav-group.is-open>.nav-group-toggle,
+#appView .sidebar-nav>.nav-group.has-active>.nav-group-toggle{
+ background:linear-gradient(120deg,#F0D99F,#D2AA5C)!important;
+ color:#183A31!important;border:1px solid #E9D29B!important;
+ box-shadow:0 4px 14px rgba(8,47,43,.16)!important
+}
+#appView .sidebar-nav>.nav-group.is-open>.nav-group-toggle .nav-ico,
+#appView .sidebar-nav>.nav-group.has-active>.nav-group-toggle .nav-ico{color:#183A31!important}
+#appView .sidebar-nav>.tab.active{
+ background:linear-gradient(120deg,#F0D99F,#D2AA5C)!important;color:#183A31!important;
+ border:1px solid #E9D29B!important;box-shadow:0 4px 14px rgba(8,47,43,.16)!important
+}
+#appView .sidebar-nav>.tab:not(.active):hover,
+#appView .sidebar-nav>.nav-group>.nav-group-toggle:hover{
+ background:rgba(240,217,159,.18)!important;border-color:rgba(233,210,155,.65)!important;color:#FFF4D8!important
+}
+/* Short landscape phones use a compact vertical sidebar. Submenus flow BELOW their group. */
+@media(orientation:landscape) and (max-height:500px) and (max-width:900px){
+ #appView, #appView>.app-shell{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(190px,230px)!important;grid-template-rows:minmax(0,1fr)!important;min-height:100dvh!important;align-items:stretch!important}
+ #appView>.app-shell>.workspace{grid-column:1!important;grid-row:1!important;order:0!important;min-width:0!important;padding:0 12px 18px!important;overflow:auto!important}
+ #appView>.app-shell>.sidebar{grid-column:2!important;grid-row:1!important;position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;order:0!important;width:auto!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 9px!important;border-radius:0!important;border-top:0!important;border-left:2px solid var(--rs-gold-500)!important}
+ #appView .sidebar-brand,#appView .sidebar-caption{display:block!important}
+ #appView .sidebar-brand{padding:0 4px 8px!important;margin:0 0 8px!important}
+ #appView .sidebar-brand img{height:54px!important;width:100%!important;max-width:100px!important}
+ #appView .sidebar-brand-name{font-size:12px!important}
+ #appView .sidebar-brand-fa{font-size:15px!important}
+ #appView .sidebar-brand-sub{font-size:9px!important}
+ #appView .sidebar-nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;touch-action:auto!important}
+ #appView .sidebar-nav>.tab,#appView .sidebar-nav>.nav-group{flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:none!important}
+ #appView .sidebar-nav>.tab{height:auto!important;min-height:40px!important;flex-direction:row!important;justify-content:flex-start!important;gap:9px!important;padding:7px 9px!important;font-size:11px!important;text-align:right!important}
+ #appView .sidebar-nav>.nav-group{display:flex!important;flex-direction:column!important;min-height:0!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;min-width:0!important;height:auto!important;min-height:40px!important;padding:7px 9px!important;gap:9px!important;font-size:11px!important;text-align:right!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle .nav-caret{display:block!important}
+ #appView .sidebar-nav .nav-submenu,
+ #appView .sidebar-nav .nav-submenu-portal{position:static!important;inset:auto!important;display:none!important;grid-template-columns:1fr!important;width:auto!important;max-height:none!important;overflow:visible!important;margin:3px 7px 5px 0!important;padding:4px 7px 4px 0!important;border:0!important;border-right:1px solid rgba(233,210,155,.45)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ #appView .sidebar-nav .nav-group.is-open .nav-submenu{display:flex!important}
+ #appView .sidebar-nav .nav-submenu .tab{width:100%!important;min-width:0!important;max-width:none!important;min-height:36px!important;height:auto!important;flex-direction:row!important;justify-content:flex-start!important;padding:6px 8px!important;font-size:10px!important}
+ #appView .mobile-powered-by{display:none!important}
+ #appView .sidebar-bottom{display:block!important;margin-top:8px!important;padding-top:6px!important}
+ #appView .sidebar-secure{padding:6px!important;font-size:9px!important}
+ #appView .sidebar-logout{min-height:36px!important;padding:6px!important;font-size:10px!important}
+ #appView .powered-by{margin-top:7px!important;padding-top:6px!important;font-size:9px!important}
+ #appView .sidebar-copyright{font-size:8px!important;line-height:1.4!important}
+ #appView .workspace .top{margin-top:8px!important}
+}
+</style>
+
 </head>
 <body>
 <header><div><div class="brand"><img class="brand-logo" alt="Rose Sefid Beauty Clinic" src="data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoFAADQGgCdASqAAIAAPsFcp04npSOiKBQKKPAYCWIG+ByifB9rV6n/+0L6I9tDzvvpL3kj0IP0A627/MuJsHAWZxsSqeaP5Rfq70bCjDsmglNo1R8QUNJvJ0enqew9iNuTR/4jFQXR7b488Z4L7IgTdDLNu/EUcKnXUwc81SP6Da6NlwHxw+/AmiphGaQx1w/v4PvqdSu/Epw4GIWUnx5zj6po+ZsLDNrosoCXV0B10fcWCXAmC7Crei20KYsbiY26UxH7ZDmFS5hhOBoOaF+z5xWfpzIi1+oEUgIco3N3622AAP7z7nrd6ZRK/cHIQGcX3j9rzfdVHRs96uIfFXXlbeKCHkOINBCCityOL907U7O7fyQXWx5OtGPqTrbaEMT+xVN/cGAI2cEdlpDD+SVwu0vp9TziAbAFp6JOGxMFen9hL/UXxJ2575aCeUKl6dzVeucr/8T2O8dB+Z+dlQ3P2+kAK+oXUzDvEtfN0N01cLx2tM+LpoOAdPKVuM1MghKTg7EAJpmyoXQ5Kyq6gyLCcFKPVDXqvgzKp0bgaOjaOv2buy5zW4H9pZAn3ifuCJJIpZ40EursITnnho/wzwQNucxO+p6k3n99/fgrjVTnC2Ly1VGPemoLtPIlmQCC76IaK1N4zjXuErUszZO+exSxtZOsz+zWnfEpNPfTAptZM8ZY3RiyisEzk0mRe6k+8g3WibJn1wEy8tKQ7Z+0BDr7Z2vIn8dvTW1a2fK3jebtUSLr7YAuenx5j5Iprvj5F/8Hiom5e5MYppcAH/cLilPbt0hyuaRWaCUaHA+zT68YThDbhOcYM3OttaSuRqRKvIt+TnRoy96/V7q9rsAsBGz+gW6kgfe2qT7NYqitfXn8dHASTRnQ4cHWatpCVmuMVGJRqIEhGHsUcX2clIxPlK2s0CN4mbQSnwVwAt6h3c17fp+jBuHpd3/VPgic7fVC7ylsESWnuTenpA/7kHBW0lOt6q6zBpVyjGp86X6SdNXtixniGBKCM5ZXhRLu+2xxEnGEA1ywnrpMF2odcGKGaZNLNwPL2DfnpapajLmLrdbCJnD6PHJVkSJq9l6W6H3vl3kXdUFH6lCeHqAOvNliYw6FSG1Uo6hUEJK30p54N+MtdIZ0b/nS7lPJRzcsA8xKsy/mYiWJU5pSvMwbOW3Olf56a2fUfdmjlgmbHdmlNLJplO1y9l6DtsVBpM1uDVHTdk7atiD/bGAWBdD1551XzbuRD9H9SCexRCNj4bWZDCKh79sL22tko8v6nzEwUO95Tb/nF20Z3wNUQ7cqioYWmRWQ/9MimGVYuaD2h78rng19MFJwMXmQ2rujcanuRQzpUKhFjyaA3mVYuD0EvrRby0XfHG9QQ4w/6dAt4SSkc40aP0OXWC/25MRH/Yq0Al3egxjH/G9HpM05lDYpC/4aUfMW1VsnPpSTPbPiWrRGDwBY7q+aVFkMSJhEP3QsqYHMKtqGmmZdlpiOt6iY0OnS21jv4VeXPY6P4GzanhuJ779II6DJaG2dDRYZ4z2fVAroJmNPPM6C3nGh41sQaH2qrKziNJlrmo0lSYoeskf83jartnUGtBmXu+ZjTekdOM9SPAyi7gYY/rUsvBt659ndpjuQxTfSIVQabki6pS9qK5PV+1fJNdOXf7L8A5BpphVEhZJlUwvgaTVLbq4RIPnh4nklXhXst3jLn6ekTulFrH+yQOyO8SwzQdVOcj9vbpp2YsfF9Ja5KOTTeyCBVaX2xuW2c0glx9cnDTL5OFmq8cchKgndGIzoXE7yMmb48OrWl4YtbcujTRVHyEz/1DtOr9eX6uS3Zh46FLjgsFeUB4FJJmqnsIS2/G3a2oPGUwcRwRq4I/GanN9kB+lIQniGwAUjkGSa6H6XUymezHgAAA==">Rose Sefid Beauty Clinic</div><div class="muted" style="color:#c4d4ca">سامانه یکپارچه مدیریت کلینیک</div></div><div class="muted" style="color:#c4d4ca">واحد پول: ریال · نمایش تاریخ: شمسی</div></header>
@@ -794,9 +850,10 @@ body:not(.authenticated) .app-shell{display:none!important}
 const $=id=>document.getElementById(id);let token="",me=null,customers=[],services=[],doctors=[],operators=[],rates=[];const can=p=>me?.role==="admin"||me?.permissions?.[p]===true;
 // Keep submenu visibility, accessibility state and layout display in sync.
 // Inline important display avoids conflicts with the responsive sidebar CSS cascade.
+function isCompactNav(){return window.matchMedia("(max-width:760px)").matches&&!(window.matchMedia("(orientation:landscape) and (max-height:500px) and (max-width:900px)").matches)}
 function navSubmenu(group){return group?._navSubmenu||group?.querySelector(":scope > .nav-submenu")||null}
 function syncNavGroupPlacement(){
- const mobile=window.matchMedia("(max-width:760px)").matches;
+ const mobile=isCompactNav();
  document.querySelectorAll("#appView .sidebar-nav .nav-group").forEach(group=>{
   const submenu=navSubmenu(group);if(!submenu)return;
   group._navSubmenu=submenu;
@@ -822,7 +879,7 @@ function setNavGroupOpen(group,open){
  if(submenu){
   submenu.hidden=!expanded;
   submenu.setAttribute("aria-hidden",expanded?"false":"true");
-  submenu.style.setProperty("display",expanded?(window.matchMedia("(max-width:760px)").matches?"grid":"flex"):"none","important");
+  submenu.style.setProperty("display",expanded?(isCompactNav()?"grid":"flex"):"none","important");
  }
 }
 // Bind each navigation control directly; this avoids capture/delegation conflicts on touch browsers.
@@ -853,7 +910,7 @@ function bindNavigation(){
    const owner=button.dataset.navGroupOwner?document.querySelector('.sidebar-nav .nav-group[data-nav-group="'+button.dataset.navGroupOwner+'"]'):button.closest(".nav-group");
    if(button.disabled||button.classList.contains("hidden")||owner?.hidden)return;
    const opened=showTab(button.dataset.tab);
-   if(opened&&window.matchMedia("(max-width:760px)").matches&&owner)setNavGroupOpen(owner,false);
+   if(opened&&isCompactNav()&&owner)setNavGroupOpen(owner,false);
   });
  });
 }
@@ -861,7 +918,7 @@ bindNavigation();
 let navResizeTimer=0;
 window.addEventListener("resize",()=>{clearTimeout(navResizeTimer);navResizeTimer=setTimeout(()=>{const wasOpen=[...document.querySelectorAll("#appView .sidebar-nav .nav-group")].find(g=>g.classList.contains("is-open"));syncNavGroupPlacement();if(wasOpen)setNavGroupOpen(wasOpen,true)},80)},{passive:true});
 window.addEventListener("orientationchange",()=>{syncNavGroupPlacement();const open=[...document.querySelectorAll("#appView .sidebar-nav .nav-group")].find(g=>g.classList.contains("is-open"));if(open)setNavGroupOpen(open,true)},{passive:true});
-document.addEventListener("pointerdown",event=>{if(!window.matchMedia("(max-width:760px)").matches)return;const portal=event.target.closest?.(".nav-submenu-portal");const toggle=event.target.closest?.(".nav-group-toggle");if(portal||toggle)return;document.querySelectorAll("#appView .sidebar-nav .nav-group.is-open").forEach(g=>setNavGroupOpen(g,false))});
+document.addEventListener("pointerdown",event=>{if(!isCompactNav())return;const portal=event.target.closest?.(".nav-submenu-portal");const toggle=event.target.closest?.(".nav-group-toggle");if(portal||toggle)return;document.querySelectorAll("#appView .sidebar-nav .nav-group.is-open").forEach(g=>setNavGroupOpen(g,false))});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll("#appView .sidebar-nav .nav-group.is-open").forEach(g=>setNavGroupOpen(g,false))});
 const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 const pct=n=>(Number(n||0)/100).toLocaleString("fa-IR",{maximumFractionDigits:2})+"٪";
