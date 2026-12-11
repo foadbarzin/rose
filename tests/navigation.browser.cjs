@@ -19,6 +19,7 @@ async function runViewport(browser,width,height,mobile){
   for(const data of groups){
    const group=page.locator('.sidebar-nav .nav-group[data-nav-group="'+data.id+'"]');const toggle=group.locator(":scope > .nav-group-toggle");const submenu=page.locator('.nav-group[data-nav-group="'+data.id+'"] .nav-submenu, body > .nav-submenu-portal').filter({has:page.locator('.tab[data-nav-group-owner="'+data.id+'"]')});
    await toggle.click();assert(await group.evaluate(e=>e.classList.contains("is-open")),"Group did not open "+data.id);assert(await visible(submenu),"Submenu hidden "+data.id);
+   const openState=await toggle.evaluate(e=>({background:getComputedStyle(e).backgroundColor,image:getComputedStyle(e).backgroundImage}));assert(openState.image.includes("gradient")||!["transparent","rgba(0, 0, 0, 0)"].includes(openState.background),"Open group must visibly change color "+data.id);
    const pos=await submenu.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}});
    assert(pos.top>=0&&pos.bottom<=height&&pos.left>=0&&pos.right<=width,"Submenu outside viewport "+JSON.stringify(pos));
    await toggle.click();assert(!(await group.evaluate(e=>e.classList.contains("is-open"))),"Group did not close "+data.id);
@@ -28,7 +29,8 @@ async function runViewport(browser,width,height,mobile){
     const item=submenu.locator('.tab[data-tab="'+name+'"]');await item.click();
     const state=await page.evaluate(n=>{const visible=[...document.querySelectorAll(".panel[id^='panel-']")].filter(p=>!p.hidden&&getComputedStyle(p).display!=="none"&&p.getClientRects().length).map(p=>p.id);const b=document.querySelector('.sidebar-nav .tab[data-tab="'+n+'"],.nav-submenu-portal .tab[data-tab="'+n+'"]');return {visible,active:!!b&&b.classList.contains("active")}},name);
     assert(state.visible.length===1&&state.visible[0]==="panel-"+name&&state.active,"Page action failed "+name+" "+JSON.stringify(state));
-    const compact=await page.evaluate(()=>matchMedia("(max-width:760px)").matches&&!matchMedia("(orientation:landscape) and (max-height:500px) and (max-width:900px)").matches);\n    if(compact)assert(await submenu.evaluate(e=>e.hidden),"Compact mobile submenu did not close after selection "+name);
+    const compact=await page.evaluate(()=>matchMedia("(max-width:760px)").matches&&!matchMedia("(orientation:landscape) and (max-height:500px) and (max-width:900px)").matches);
+    if(compact)assert(await submenu.evaluate(e=>e.hidden),"Compact mobile submenu did not close after selection "+name);
    }
   }
   const expenses=page.locator('.sidebar-nav .tab[data-tab="expenses"]');await expenses.click();
@@ -39,4 +41,5 @@ async function runViewport(browser,width,height,mobile){
   console.log("PASS all grouped menu actions, submenu geometry and footer layout at "+width+"x"+height);
  }finally{await page.close();await new Promise(resolve=>server.close(resolve))}
 }
-(async()=>{const browser=await chromium.launch({headless:true});try{await runViewport(browser,1440,1000,false);await runViewport(browser,390,844,true);await runViewport(browser,736,390,true);\n await runViewport(browser,844,390,true);await runViewport(browser,707,1536,true);await runViewport(browser,375,667,true);console.log("PASS navigation regression suite")}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{const browser=await chromium.launch({headless:true});try{await runViewport(browser,1440,1000,false);await runViewport(browser,390,844,true);await runViewport(browser,736,390,true);
+ await runViewport(browser,844,390,true);await runViewport(browser,707,1536,true);await runViewport(browser,375,667,true);console.log("PASS navigation regression suite")}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
