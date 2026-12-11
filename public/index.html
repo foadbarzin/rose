@@ -902,6 +902,7 @@ function bindNavigation(){
    const open=!group.classList.contains("is-open");
    nav.querySelectorAll(".nav-group").forEach(other=>setNavGroupOpen(other,false));
    setNavGroupOpen(group,open);
+   if(open&&!isCompactNav()&&submenu)submenu.scrollIntoView({block:"nearest",behavior:"instant"});
   });
  });
  document.querySelectorAll("#appView .sidebar-nav .tab[data-tab],body > .nav-submenu-portal .tab[data-tab]").forEach(button=>{
