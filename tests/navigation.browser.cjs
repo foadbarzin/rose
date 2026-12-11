@@ -40,6 +40,17 @@ async function runViewport(browser,width,height,mobile){
   }
   const expenses=page.locator('.sidebar-nav .tab[data-tab="expenses"]');await expenses.click();
   assert(await page.locator("#panel-expenses").evaluate(e=>!e.hidden&&getComputedStyle(e).display!=="none"),"Expenses action failed");
+  assert(await expenses.evaluate(e=>e.classList.contains("active")),"Expenses must be highlighted after selection");
+  const definitions=page.locator('.sidebar-nav .nav-group[data-nav-group="definitions"] > .nav-group-toggle');
+  await definitions.click();
+  const switchState=await page.evaluate(()=>({expenses:document.querySelector('.sidebar-nav .tab[data-tab="expenses"]').classList.contains("active"),definitions:document.querySelector('.sidebar-nav .nav-group[data-nav-group="definitions"] > .nav-group-toggle').classList.contains("active"),registration:document.querySelector('.sidebar-nav .nav-group[data-nav-group="registration"] > .nav-group-toggle').classList.contains("active")}));
+  assert(!switchState.expenses&&switchState.definitions&&!switchState.registration,"Opening Definitions must clear Expenses and activate Definitions "+JSON.stringify(switchState));
+  const service=page.locator('.tab[data-tab="services"]');await service.click();
+  const childState=await page.evaluate(()=>({service:!!document.querySelector('.tab[data-tab="services"]')?.classList.contains("active"),definitions:document.querySelector('.sidebar-nav .nav-group[data-nav-group="definitions"] > .nav-group-toggle').classList.contains("active")}));
+  assert(childState.service&&childState.definitions,"Selecting a Definitions child must keep its group highlighted "+JSON.stringify(childState));
+  await expenses.click();
+  const returnState=await page.evaluate(()=>({expenses:document.querySelector('.sidebar-nav .tab[data-tab="expenses"]').classList.contains("active"),definitions:document.querySelector('.sidebar-nav .nav-group[data-nav-group="definitions"] > .nav-group-toggle').classList.contains("active")}));
+  assert(returnState.expenses&&!returnState.definitions,"Returning to Expenses must clear Definitions "+JSON.stringify(returnState));
   const metrics=await page.evaluate(()=>{const sidebar=document.querySelector("#appView .sidebar").getBoundingClientRect();const credit=document.querySelector("#appView .mobile-powered-by").getBoundingClientRect();const nav=document.querySelector("#appView .sidebar-nav").getBoundingClientRect();return {sidebar:{top:sidebar.top,bottom:sidebar.bottom},credit:{top:credit.top,bottom:credit.bottom},nav:{top:nav.top,bottom:nav.bottom},scrollWidth:document.documentElement.scrollWidth,innerWidth}});
   if(compactViewport){assert(metrics.scrollWidth<=metrics.innerWidth+1,"Horizontal page overflow");assert(metrics.credit.top>=metrics.nav.bottom-1,"Copyright overlaps navigation");assert(metrics.sidebar.top<=metrics.credit.top,"Sidebar footer outside fixed bar");}
   assert(errors.length===0,"Browser errors: "+errors.join(" | "));
