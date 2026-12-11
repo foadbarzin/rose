@@ -14,7 +14,7 @@ async function runViewport(browser,width,height,mobile){
  try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   assert(html.includes("نسخه ۱.۳.۲ · تغییرات")&&html.includes("<strong>۱.۳.۲</strong>"),"Application version must be 1.3.1 in header and release notes");
-  assert(sw.includes("white-rose-shell-v12"),"Service worker cache must be v12");
+  assert(sw.includes("white-rose-shell-v13"),"Service worker cache must be v12");
   await page.waitForFunction(()=>typeof showTab==="function"&&typeof bindNavigation==="function");
   await page.evaluate(()=>{me={role:"admin",permissions:{},display_name:"آزمون",must_change_password:false};document.body.classList.add("authenticated");document.querySelector("#appView").classList.remove("hidden");applyAccess();showTab("overview");});
   assert(await page.locator("#logoutBtn").count()===1,"Top logout action must remain");assert(await page.locator("#mobileLogout,#sidebarLogout").count()===0,"Duplicate bottom/sidebar logout actions must be removed");
