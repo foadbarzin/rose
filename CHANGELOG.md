@@ -1,3 +1,11 @@
+## 1.2.9 — 2026-12-11
+- Unified dimensions, typography, borders and active/hover feedback for grouped and standalone navigation items.
+- Made open groups visibly active and kept the selected page highlighted.
+- Added a short-landscape phone layout with a compact vertical sidebar; submenus flow directly below their group instead of floating above the navigation.
+- Kept portrait mobile bottom navigation and its independent submenu behavior.
+- Added browser regression coverage for 736×390 landscape navigation and active group feedback.
+- No D1 schema, user records, invoices, financial calculations, authentication rules or permissions changed.
+
 ## 1.2.8 — 2026-12-11
 - Rebuilt mobile navigation layout to prevent the fixed bottom bar, copyright credit and submenu from overlapping the page or one another.
 - Moved mobile submenus to the document layer so iOS Safari scrolling containers and backdrop filters cannot clip or intercept menu taps.
