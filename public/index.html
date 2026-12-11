@@ -697,7 +697,7 @@ body:not(.authenticated) .app-shell{display:none!important}
 }
 /* Short landscape phones use a compact vertical sidebar. Submenus flow BELOW their group. */
 @media(orientation:landscape) and (max-height:500px) and (max-width:900px){
- #appView, #appView>.app-shell{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(190px,230px)!important;grid-template-rows:minmax(0,1fr)!important;min-height:100dvh!important;align-items:stretch!important}
+ #appView{display:block!important;width:100%!important;min-height:100dvh!important} #appView>.app-shell{display:grid!important;width:100%!important;grid-template-columns:minmax(0,1fr) minmax(190px,230px)!important;grid-template-rows:minmax(0,1fr)!important;min-height:100dvh!important;align-items:stretch!important}
  #appView>.app-shell>.workspace{grid-column:1!important;grid-row:1!important;order:0!important;min-width:0!important;padding:0 12px 18px!important;overflow:auto!important}
  #appView>.app-shell>.sidebar{grid-column:2!important;grid-row:1!important;position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;order:0!important;width:auto!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 9px!important;border-radius:0!important;border-top:0!important;border-left:2px solid var(--rs-gold-500)!important}
  #appView .sidebar-brand,#appView .sidebar-caption{display:block!important}
