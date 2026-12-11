@@ -116,7 +116,7 @@ assert 'Copyright © <span id="copyrightYear">2026</span> White Rose Clinic · A
 assert "تاریخ چاپ:" in html and 'Powered by <a href="https://t.me/FoadBarzin"' in html, "Printed invoices must include copyright, print date and clickable creator link"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۲.۹ · تغییرات" in html, "Header version must match current release"
+assert "نسخه ۱.۳.۰ · تغییرات" in html, "Header version must match current release"
 assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "White Rose Clinic · کلیه حقوق محفوظ است" in html and "تاریخ چاپ:" in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright and clickable print creator link must remain present"
