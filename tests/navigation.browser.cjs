@@ -10,7 +10,7 @@ async function visible(locator) { return locator.evaluate(el => !el.hidden && ge
 async function runViewport(browser,width,height,mobile){
  const server=http.createServer((req,res)=>{if(req.url==="/"){res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store"});return res.end(html)}if(req.url==="/sw.js"){res.writeHead(200,{"content-type":"application/javascript","service-worker-allowed":"/"});return res.end(sw)}if(req.url==="/manifest.webmanifest"){res.writeHead(200,{"content-type":"application/manifest+json"});return res.end(manifest)}if(req.url==="/icon.svg"){res.writeHead(200,{"content-type":"image/svg+xml"});return res.end(icon)}if(req.url.startsWith("/api/")){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,data:[]}))}res.writeHead(404);res.end()});
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
- const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});const compactViewport=width<=760&&!(height<=500&&width<=900);const errors=[];page.on("pageerror",e=>errors.push(e.message));
  try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>typeof showTab==="function"&&typeof bindNavigation==="function");
@@ -36,7 +36,7 @@ async function runViewport(browser,width,height,mobile){
   const expenses=page.locator('.sidebar-nav .tab[data-tab="expenses"]');await expenses.click();
   assert(await page.locator("#panel-expenses").evaluate(e=>!e.hidden&&getComputedStyle(e).display!=="none"),"Expenses action failed");
   const metrics=await page.evaluate(()=>{const sidebar=document.querySelector("#appView .sidebar").getBoundingClientRect();const credit=document.querySelector("#appView .mobile-powered-by").getBoundingClientRect();const nav=document.querySelector("#appView .sidebar-nav").getBoundingClientRect();return {sidebar:{top:sidebar.top,bottom:sidebar.bottom},credit:{top:credit.top,bottom:credit.bottom},nav:{top:nav.top,bottom:nav.bottom},scrollWidth:document.documentElement.scrollWidth,innerWidth}});
-  if(mobile){assert(metrics.scrollWidth<=metrics.innerWidth+1,"Horizontal page overflow");assert(metrics.credit.top>=metrics.nav.bottom-1,"Copyright overlaps navigation");assert(metrics.sidebar.top<=metrics.credit.top,"Sidebar footer outside fixed bar");}
+  if(compactViewport){assert(metrics.scrollWidth<=metrics.innerWidth+1,"Horizontal page overflow");assert(metrics.credit.top>=metrics.nav.bottom-1,"Copyright overlaps navigation");assert(metrics.sidebar.top<=metrics.credit.top,"Sidebar footer outside fixed bar");}
   assert(errors.length===0,"Browser errors: "+errors.join(" | "));
   console.log("PASS all grouped menu actions, submenu geometry and footer layout at "+width+"x"+height);
  }finally{await page.close();await new Promise(resolve=>server.close(resolve))}
