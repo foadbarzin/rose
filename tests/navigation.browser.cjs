@@ -78,6 +78,11 @@ async function runViewport(browser, width, height, mobile) {
       assert(await visible(submenu), "Group did not reopen: " + groupData.id);
 
       for (const name of groupData.tabs) {
+        // On mobile, selecting a page intentionally closes its submenu; reopen it before the next item.
+        if (!(await group.evaluate(el => el.classList.contains("is-open")))) {
+          await toggle.click();
+          assert(await visible(submenu), "Submenu did not reopen before selecting " + name);
+        }
         const item = group.locator('.tab[data-tab="' + name + '"]');
         await item.click();
         const state = await page.evaluate(selected => {
