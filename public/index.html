@@ -640,6 +640,36 @@ body:not(.authenticated) .app-shell{display:none!important}
  #appView .sidebar-bottom{display:none!important}
 }
 </style>
+<style id="mobile-navigation-stability-v128">
+/* Stable touch navigation: submenu lives at document level, never inside the scrolling bottom bar. */
+@media(max-width:760px){
+ #appView .sidebar{display:flex!important;flex-direction:column!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;z-index:1000!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #appView .sidebar-brand,#appView .sidebar-caption,#appView .sidebar-bottom{display:none!important}
+ #appView .sidebar-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:space-between!important;gap:4px!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important}
+ #appView .sidebar-nav::-webkit-scrollbar{display:none!important}
+ #appView .sidebar-nav>.tab,#appView .sidebar-nav>.nav-group{flex:0 0 68px!important;width:68px!important;min-width:68px!important;max-width:68px!important}
+ #appView .sidebar-nav>.tab{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;height:58px!important;min-height:58px!important;padding:4px 2px!important;white-space:normal!important;text-align:center!important;font-size:9px!important;line-height:1.25!important;touch-action:manipulation!important;pointer-events:auto!important}
+ #appView .sidebar-nav>.nav-group{display:flex!important;flex-direction:column!important;position:static!important;min-height:58px!important;gap:0!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:68px!important;min-width:68px!important;height:58px!important;min-height:58px!important;padding:4px 2px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#F4F0E8!important;font:inherit!important;font-size:9px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;touch-action:manipulation!important;pointer-events:auto!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle .nav-ico{display:block!important;width:auto!important;height:25px!important;font-size:17px!important}
+ #appView .sidebar-nav>.nav-group>.nav-group-toggle .nav-caret{display:none!important}
+ #appView .sidebar-nav>.mobile-logout{display:flex!important}
+ #appView .mobile-powered-by{display:block!important;position:static!important;inset:auto!important;z-index:auto!important;order:2!important;width:100%!important;margin:4px 0 0!important;padding:5px 4px 3px!important;border-top:1px solid rgba(214,177,95,.28)!important;background:transparent!important;text-align:center!important;pointer-events:auto!important;font:600 9px/1.35 Arial,sans-serif!important}
+ #appView .mobile-powered-by .mobile-copyright{font:600 8px/1.35 Arial,sans-serif!important;margin:0 0 2px!important}
+ #appView .mobile-powered-by a{pointer-events:auto!important}
+ #appView .workspace{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}
+ .nav-submenu-portal{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;z-index:1100!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:auto!important;max-width:none!important;max-height:min(48dvh,360px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:12px!important;margin:0!important;border:1px solid rgba(226,185,95,.55)!important;border-radius:16px!important;background:#0D211B!important;box-shadow:0 14px 40px rgba(0,0,0,.55)!important;direction:rtl!important;touch-action:pan-y!important}
+ .nav-submenu-portal[hidden]{display:none!important}
+ .nav-submenu-portal .tab{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:48px!important;padding:9px 10px!important;border:1px solid rgba(226,185,95,.2)!important;border-radius:10px!important;font-size:11px!important;line-height:1.4!important;text-align:right!important;white-space:normal!important;touch-action:manipulation!important;pointer-events:auto!important}
+}
+@media(max-width:380px){
+ #appView .sidebar-nav>.tab,#appView .sidebar-nav>.nav-group,#appView .sidebar-nav>.nav-group>.nav-group-toggle{flex-basis:60px!important;width:60px!important;min-width:60px!important;max-width:60px!important;font-size:8px!important}
+}
+@media(min-width:761px){
+ .nav-submenu-portal{position:static!important;display:flex!important;max-height:none!important;overflow:visible!important}
+ #appView .mobile-powered-by{display:none!important}
+}
+</style>
 </head>
 <body>
 <header><div><div class="brand"><img class="brand-logo" alt="Rose Sefid Beauty Clinic" src="data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoFAADQGgCdASqAAIAAPsFcp04npSOiKBQKKPAYCWIG+ByifB9rV6n/+0L6I9tDzvvpL3kj0IP0A627/MuJsHAWZxsSqeaP5Rfq70bCjDsmglNo1R8QUNJvJ0enqew9iNuTR/4jFQXR7b488Z4L7IgTdDLNu/EUcKnXUwc81SP6Da6NlwHxw+/AmiphGaQx1w/v4PvqdSu/Epw4GIWUnx5zj6po+ZsLDNrosoCXV0B10fcWCXAmC7Crei20KYsbiY26UxH7ZDmFS5hhOBoOaF+z5xWfpzIi1+oEUgIco3N3622AAP7z7nrd6ZRK/cHIQGcX3j9rzfdVHRs96uIfFXXlbeKCHkOINBCCityOL907U7O7fyQXWx5OtGPqTrbaEMT+xVN/cGAI2cEdlpDD+SVwu0vp9TziAbAFp6JOGxMFen9hL/UXxJ2575aCeUKl6dzVeucr/8T2O8dB+Z+dlQ3P2+kAK+oXUzDvEtfN0N01cLx2tM+LpoOAdPKVuM1MghKTg7EAJpmyoXQ5Kyq6gyLCcFKPVDXqvgzKp0bgaOjaOv2buy5zW4H9pZAn3ifuCJJIpZ40EursITnnho/wzwQNucxO+p6k3n99/fgrjVTnC2Ly1VGPemoLtPIlmQCC76IaK1N4zjXuErUszZO+exSxtZOsz+zWnfEpNPfTAptZM8ZY3RiyisEzk0mRe6k+8g3WibJn1wEy8tKQ7Z+0BDr7Z2vIn8dvTW1a2fK3jebtUSLr7YAuenx5j5Iprvj5F/8Hiom5e5MYppcAH/cLilPbt0hyuaRWaCUaHA+zT68YThDbhOcYM3OttaSuRqRKvIt+TnRoy96/V7q9rsAsBGz+gW6kgfe2qT7NYqitfXn8dHASTRnQ4cHWatpCVmuMVGJRqIEhGHsUcX2clIxPlK2s0CN4mbQSnwVwAt6h3c17fp+jBuHpd3/VPgic7fVC7ylsESWnuTenpA/7kHBW0lOt6q6zBpVyjGp86X6SdNXtixniGBKCM5ZXhRLu+2xxEnGEA1ywnrpMF2odcGKGaZNLNwPL2DfnpapajLmLrdbCJnD6PHJVkSJq9l6W6H3vl3kXdUFH6lCeHqAOvNliYw6FSG1Uo6hUEJK30p54N+MtdIZ0b/nS7lPJRzcsA8xKsy/mYiWJU5pSvMwbOW3Olf56a2fUfdmjlgmbHdmlNLJplO1y9l6DtsVBpM1uDVHTdk7atiD/bGAWBdD1551XzbuRD9H9SCexRCNj4bWZDCKh79sL22tko8v6nzEwUO95Tb/nF20Z3wNUQ7cqioYWmRWQ/9MimGVYuaD2h78rng19MFJwMXmQ2rujcanuRQzpUKhFjyaA3mVYuD0EvrRby0XfHG9QQ4w/6dAt4SSkc40aP0OXWC/25MRH/Yq0Al3egxjH/G9HpM05lDYpC/4aUfMW1VsnPpSTPbPiWrRGDwBY7q+aVFkMSJhEP3QsqYHMKtqGmmZdlpiOt6iY0OnS21jv4VeXPY6P4GzanhuJ779II6DJaG2dDRYZ4z2fVAroJmNPPM6C3nGh41sQaH2qrKziNJlrmo0lSYoeskf83jartnUGtBmXu+ZjTekdOM9SPAyi7gYY/rUsvBt659ndpjuQxTfSIVQabki6pS9qK5PV+1fJNdOXf7L8A5BpphVEhZJlUwvgaTVLbq4RIPnh4nklXhXst3jLn6ekTulFrH+yQOyO8SwzQdVOcj9vbpp2YsfF9Ja5KOTTeyCBVaX2xuW2c0glx9cnDTL5OFmq8cchKgndGIzoXE7yMmb48OrWl4YtbcujTRVHyEz/1DtOr9eX6uS3Zh46FLjgsFeUB4FJJmqnsIS2/G3a2oPGUwcRwRq4I/GanN9kB+lIQniGwAUjkGSa6H6XUymezHgAAA==">Rose Sefid Beauty Clinic</div><div class="muted" style="color:#c4d4ca">سامانه یکپارچه مدیریت کلینیک</div></div><div class="muted" style="color:#c4d4ca">واحد پول: ریال · نمایش تاریخ: شمسی</div></header>
@@ -691,7 +721,7 @@ body:not(.authenticated) .app-shell{display:none!important}
 </nav>
 <div class="mobile-powered-by"><div class="mobile-copyright">Copyright © <span id="mobileCopyrightYear">2026</span> White Rose Clinic · All rights reserved</div><div>Powered by <a href="https://t.me/FoadBarzin" target="_blank" rel="noopener noreferrer" aria-label="ارتباط با Foad Barzin در تلگرام"><strong>Foad Barzin</strong></a></div></div><div class="sidebar-bottom"><div class="sidebar-secure">● سامانه امن کلینیک</div><button type="button" class="sidebar-logout" id="sidebarLogout"><span class="logout-icon" aria-hidden="true">↪</span><span>خروج از سیستم</span></button><div class="powered-by">Powered by <a href="https://t.me/FoadBarzin" target="_blank" rel="noopener noreferrer" aria-label="ارتباط با Foad Barzin در تلگرام"><strong>Foad Barzin</strong></a></div><div class="sidebar-copyright">Copyright © <span id="sidebarCopyrightYear">2026</span> White Rose Clinic · کلیه حقوق محفوظ است</div></div>
 </aside><div class="workspace">
-<div class="commandbar"><div class="command-user"><span class="user-dot">●</span><span id="headerUser">مدیر سامانه</span></div><div class="command-status"><span class="status-dot"></span><span id="headerConnection">متصل</span></div><div class="command-time" id="headerTime">--:--</div><div class="command-date" id="headerDate">تاریخ شمسی</div><button type="button" class="version-chip" id="appVersionBtn" aria-haspopup="dialog" aria-controls="releaseNotes">نسخه ۱.۲.۷ · تغییرات</button><div class="command-title"><img class="command-logo" alt="نشان اصلی کلینیک رز سفید" src="data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoFAADQGgCdASqAAIAAPsFcp04npSOiKBQKKPAYCWIG+ByifB9rV6n/+0L6I9tDzvvpL3kj0IP0A627/MuJsHAWZxsSqeaP5Rfq70bCjDsmglNo1R8QUNJvJ0enqew9iNuTR/4jFQXR7b488Z4L7IgTdDLNu/EUcKnXUwc81SP6Da6NlwHxw+/AmiphGaQx1w/v4PvqdSu/Epw4GIWUnx5zj6po+ZsLDNrosoCXV0B10fcWCXAmC7Crei20KYsbiY26UxH7ZDmFS5hhOBoOaF+z5xWfpzIi1+oEUgIco3N3622AAP7z7nrd6ZRK/cHIQGcX3j9rzfdVHRs96uIfFXXlbeKCHkOINBCCityOL907U7O7fyQXWx5OtGPqTrbaEMT+xVN/cGAI2cEdlpDD+SVwu0vp9TziAbAFp6JOGxMFen9hL/UXxJ2575aCeUKl6dzVeucr/8T2O8dB+Z+dlQ3P2+kAK+oXUzDvEtfN0N01cLx2tM+LpoOAdPKVuM1MghKTg7EAJpmyoXQ5Kyq6gyLCcFKPVDXqvgzKp0bgaOjaOv2buy5zW4H9pZAn3ifuCJJIpZ40EursITnnho/wzwQNucxO+p6k3n99/fgrjVTnC2Ly1VGPemoLtPIlmQCC76IaK1N4zjXuErUszZO+exSxtZOsz+zWnfEpNPfTAptZM8ZY3RiyisEzk0mRe6k+8g3WibJn1wEy8tKQ7Z+0BDr7Z2vIn8dvTW1a2fK3jebtUSLr7YAuenx5j5Iprvj5F/8Hiom5e5MYppcAH/cLilPbt0hyuaRWaCUaHA+zT68YThDbhOcYM3OttaSuRqRKvIt+TnRoy96/V7q9rsAsBGz+gW6kgfe2qT7NYqitfXn8dHASTRnQ4cHWatpCVmuMVGJRqIEhGHsUcX2clIxPlK2s0CN4mbQSnwVwAt6h3c17fp+jBuHpd3/VPgic7fVC7ylsESWnuTenpA/7kHBW0lOt6q6zBpVyjGp86X6SdNXtixniGBKCM5ZXhRLu+2xxEnGEA1ywnrpMF2odcGKGaZNLNwPL2DfnpapajLmLrdbCJnD6PHJVkSJq9l6W6H3vl3kXdUFH6lCeHqAOvNliYw6FSG1Uo6hUEJK30p54N+MtdIZ0b/nS7lPJRzcsA8xKsy/mYiWJU5pSvMwbOW3Olf56a2fUfdmjlgmbHdmlNLJplO1y9l6DtsVBpM1uDVHTdk7atiD/bGAWBdD1551XzbuRD9H9SCexRCNj4bWZDCKh79sL22tko8v6nzEwUO95Tb/nF20Z3wNUQ7cqioYWmRWQ/9MimGVYuaD2h78rng19MFJwMXmQ2rujcanuRQzpUKhFjyaA3mVYuD0EvrRby0XfHG9QQ4w/6dAt4SSkc40aP0OXWC/25MRH/Yq0Al3egxjH/G9HpM05lDYpC/4aUfMW1VsnPpSTPbPiWrRGDwBY7q+aVFkMSJhEP3QsqYHMKtqGmmZdlpiOt6iY0OnS21jv4VeXPY6P4GzanhuJ779II6DJaG2dDRYZ4z2fVAroJmNPPM6C3nGh41sQaH2qrKziNJlrmo0lSYoeskf83jartnUGtBmXu+ZjTekdOM9SPAyi7gYY/rUsvBt659ndpjuQxTfSIVQabki6pS9qK5PV+1fJNdOXf7L8A5BpphVEhZJlUwvgaTVLbq4RIPnh4nklXhXst3jLn6ekTulFrH+yQOyO8SwzQdVOcj9vbpp2YsfF9Ja5KOTTeyCBVaX2xuW2c0glx9cnDTL5OFmq8cchKgndGIzoXE7yMmb48OrWl4YtbcujTRVHyEz/1DtOr9eX6uS3Zh46FLjgsFeUB4FJJmqnsIS2/G3a2oPGUwcRwRq4I/GanN9kB+lIQniGwAUjkGSa6H6XUymezHgAAA=="><span>پنل مدیریت مالی و خدمات<br><strong>کلینیک رز سفید</strong></span></div></div>
+<div class="commandbar"><div class="command-user"><span class="user-dot">●</span><span id="headerUser">مدیر سامانه</span></div><div class="command-status"><span class="status-dot"></span><span id="headerConnection">متصل</span></div><div class="command-time" id="headerTime">--:--</div><div class="command-date" id="headerDate">تاریخ شمسی</div><button type="button" class="version-chip" id="appVersionBtn" aria-haspopup="dialog" aria-controls="releaseNotes">نسخه ۱.۲.۸ · تغییرات</button><div class="command-title"><img class="command-logo" alt="نشان اصلی کلینیک رز سفید" src="data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoFAADQGgCdASqAAIAAPsFcp04npSOiKBQKKPAYCWIG+ByifB9rV6n/+0L6I9tDzvvpL3kj0IP0A627/MuJsHAWZxsSqeaP5Rfq70bCjDsmglNo1R8QUNJvJ0enqew9iNuTR/4jFQXR7b488Z4L7IgTdDLNu/EUcKnXUwc81SP6Da6NlwHxw+/AmiphGaQx1w/v4PvqdSu/Epw4GIWUnx5zj6po+ZsLDNrosoCXV0B10fcWCXAmC7Crei20KYsbiY26UxH7ZDmFS5hhOBoOaF+z5xWfpzIi1+oEUgIco3N3622AAP7z7nrd6ZRK/cHIQGcX3j9rzfdVHRs96uIfFXXlbeKCHkOINBCCityOL907U7O7fyQXWx5OtGPqTrbaEMT+xVN/cGAI2cEdlpDD+SVwu0vp9TziAbAFp6JOGxMFen9hL/UXxJ2575aCeUKl6dzVeucr/8T2O8dB+Z+dlQ3P2+kAK+oXUzDvEtfN0N01cLx2tM+LpoOAdPKVuM1MghKTg7EAJpmyoXQ5Kyq6gyLCcFKPVDXqvgzKp0bgaOjaOv2buy5zW4H9pZAn3ifuCJJIpZ40EursITnnho/wzwQNucxO+p6k3n99/fgrjVTnC2Ly1VGPemoLtPIlmQCC76IaK1N4zjXuErUszZO+exSxtZOsz+zWnfEpNPfTAptZM8ZY3RiyisEzk0mRe6k+8g3WibJn1wEy8tKQ7Z+0BDr7Z2vIn8dvTW1a2fK3jebtUSLr7YAuenx5j5Iprvj5F/8Hiom5e5MYppcAH/cLilPbt0hyuaRWaCUaHA+zT68YThDbhOcYM3OttaSuRqRKvIt+TnRoy96/V7q9rsAsBGz+gW6kgfe2qT7NYqitfXn8dHASTRnQ4cHWatpCVmuMVGJRqIEhGHsUcX2clIxPlK2s0CN4mbQSnwVwAt6h3c17fp+jBuHpd3/VPgic7fVC7ylsESWnuTenpA/7kHBW0lOt6q6zBpVyjGp86X6SdNXtixniGBKCM5ZXhRLu+2xxEnGEA1ywnrpMF2odcGKGaZNLNwPL2DfnpapajLmLrdbCJnD6PHJVkSJq9l6W6H3vl3kXdUFH6lCeHqAOvNliYw6FSG1Uo6hUEJK30p54N+MtdIZ0b/nS7lPJRzcsA8xKsy/mYiWJU5pSvMwbOW3Olf56a2fUfdmjlgmbHdmlNLJplO1y9l6DtsVBpM1uDVHTdk7atiD/bGAWBdD1551XzbuRD9H9SCexRCNj4bWZDCKh79sL22tko8v6nzEwUO95Tb/nF20Z3wNUQ7cqioYWmRWQ/9MimGVYuaD2h78rng19MFJwMXmQ2rujcanuRQzpUKhFjyaA3mVYuD0EvrRby0XfHG9QQ4w/6dAt4SSkc40aP0OXWC/25MRH/Yq0Al3egxjH/G9HpM05lDYpC/4aUfMW1VsnPpSTPbPiWrRGDwBY7q+aVFkMSJhEP3QsqYHMKtqGmmZdlpiOt6iY0OnS21jv4VeXPY6P4GzanhuJ779II6DJaG2dDRYZ4z2fVAroJmNPPM6C3nGh41sQaH2qrKziNJlrmo0lSYoeskf83jartnUGtBmXu+ZjTekdOM9SPAyi7gYY/rUsvBt659ndpjuQxTfSIVQabki6pS9qK5PV+1fJNdOXf7L8A5BpphVEhZJlUwvgaTVLbq4RIPnh4nklXhXst3jLn6ekTulFrH+yQOyO8SwzQdVOcj9vbpp2YsfF9Ja5KOTTeyCBVaX2xuW2c0glx9cnDTL5OFmq8cchKgndGIzoXE7yMmb48OrWl4YtbcujTRVHyEz/1DtOr9eX6uS3Zh46FLjgsFeUB4FJJmqnsIS2/G3a2oPGUwcRwRq4I/GanN9kB+lIQniGwAUjkGSa6H6XUymezHgAAA=="><span>پنل مدیریت مالی و خدمات<br><strong>کلینیک رز سفید</strong></span></div></div>
 
 <div class="top"><div><h1 style="font-size:22px;margin:0 0 5px">داشبورد کلینیک</h1><div class="muted" id="welcome"></div></div><div style="display:flex;gap:8px;align-items:center"><span class="status" id="connection">متصل</span><button class="secondary" id="logoutBtn">خروج</button></div></div>
 <div id="passwordNotice" class="notice hidden">برای ادامه کار باید رمز اولیه را تغییر دهید.</div>
@@ -764,28 +794,46 @@ body:not(.authenticated) .app-shell{display:none!important}
 const $=id=>document.getElementById(id);let token="",me=null,customers=[],services=[],doctors=[],operators=[],rates=[];const can=p=>me?.role==="admin"||me?.permissions?.[p]===true;
 // Keep submenu visibility, accessibility state and layout display in sync.
 // Inline important display avoids conflicts with the responsive sidebar CSS cascade.
+function navSubmenu(group){return group?._navSubmenu||group?.querySelector(":scope > .nav-submenu")||null}
+function syncNavGroupPlacement(){
+ const mobile=window.matchMedia("(max-width:760px)").matches;
+ document.querySelectorAll("#appView .sidebar-nav .nav-group").forEach(group=>{
+  const submenu=navSubmenu(group);if(!submenu)return;
+  group._navSubmenu=submenu;
+  submenu.querySelectorAll(".tab[data-tab]").forEach(item=>item.dataset.navGroupOwner=group.dataset.navGroup||"");
+  if(mobile){
+   submenu.classList.add("nav-submenu-portal");
+   if(submenu.parentElement!==document.body)document.body.appendChild(submenu);
+  }else{
+   submenu.classList.remove("nav-submenu-portal");
+   if(submenu.parentElement!==group)group.appendChild(submenu);
+   submenu.style.removeProperty("position");submenu.style.removeProperty("left");submenu.style.removeProperty("right");
+   submenu.style.removeProperty("bottom");submenu.style.removeProperty("z-index");submenu.style.removeProperty("max-height");submenu.style.removeProperty("overflow");
+  }
+ });
+}
 function setNavGroupOpen(group,open){
  if(!group)return;
  const toggle=group.querySelector(":scope > .nav-group-toggle");
- const submenu=group.querySelector(":scope > .nav-submenu");
+ const submenu=navSubmenu(group);
  const expanded=!!open;
  group.classList.toggle("is-open",expanded);
  if(toggle)toggle.setAttribute("aria-expanded",expanded?"true":"false");
  if(submenu){
   submenu.hidden=!expanded;
   submenu.setAttribute("aria-hidden",expanded?"false":"true");
-  const display=expanded?(window.matchMedia("(max-width:760px)").matches?"grid":"flex"):"none";
-  submenu.style.setProperty("display",display,"important");
+  submenu.style.setProperty("display",expanded?(window.matchMedia("(max-width:760px)").matches?"grid":"flex"):"none","important");
  }
 }
 // Bind each navigation control directly; this avoids capture/delegation conflicts on touch browsers.
 function bindNavigation(){
  const nav=document.querySelector("#appView .sidebar-nav");
  if(!nav)return;
+ syncNavGroupPlacement();
  nav.querySelectorAll(".nav-group-toggle").forEach(toggle=>{
   toggle.type="button";
   const group=toggle.closest(".nav-group");
-  const submenu=group?.querySelector(":scope > .nav-submenu");
+  const submenu=navSubmenu(group);
   if(submenu){
    if(!submenu.id)submenu.id="nav-submenu-"+(group.dataset.navGroup||Math.random().toString(36).slice(2));
    toggle.setAttribute("aria-controls",submenu.id);
@@ -799,16 +847,22 @@ function bindNavigation(){
    setNavGroupOpen(group,open);
   });
  });
- nav.querySelectorAll(".tab[data-tab]").forEach(button=>{
+ document.querySelectorAll("#appView .sidebar-nav .tab[data-tab],body > .nav-submenu-portal .tab[data-tab]").forEach(button=>{
   button.addEventListener("click",event=>{
    event.preventDefault();
-   if(button.disabled||button.classList.contains("hidden")||button.closest(".nav-group")?.hidden)return;
+   const owner=button.dataset.navGroupOwner?document.querySelector('.sidebar-nav .nav-group[data-nav-group="'+button.dataset.navGroupOwner+'"]'):button.closest(".nav-group");
+   if(button.disabled||button.classList.contains("hidden")||owner?.hidden)return;
    const opened=showTab(button.dataset.tab);
-   if(opened&&window.matchMedia("(max-width:760px)").matches)setNavGroupOpen(button.closest(".nav-group"),false);
+   if(opened&&window.matchMedia("(max-width:760px)").matches&&owner)setNavGroupOpen(owner,false);
   });
  });
 }
 bindNavigation();
+let navResizeTimer=0;
+window.addEventListener("resize",()=>{clearTimeout(navResizeTimer);navResizeTimer=setTimeout(()=>{const wasOpen=[...document.querySelectorAll("#appView .sidebar-nav .nav-group")].find(g=>g.classList.contains("is-open"));syncNavGroupPlacement();if(wasOpen)setNavGroupOpen(wasOpen,true)},80)},{passive:true});
+window.addEventListener("orientationchange",()=>{syncNavGroupPlacement();const open=[...document.querySelectorAll("#appView .sidebar-nav .nav-group")].find(g=>g.classList.contains("is-open"));if(open)setNavGroupOpen(open,true)},{passive:true});
+document.addEventListener("pointerdown",event=>{if(!window.matchMedia("(max-width:760px)").matches)return;const portal=event.target.closest?.(".nav-submenu-portal");const toggle=event.target.closest?.(".nav-group-toggle");if(portal||toggle)return;document.querySelectorAll("#appView .sidebar-nav .nav-group.is-open").forEach(g=>setNavGroupOpen(g,false))});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll("#appView .sidebar-nav .nav-group.is-open").forEach(g=>setNavGroupOpen(g,false))});
 const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n||0));
 const pct=n=>(Number(n||0)/100).toLocaleString("fa-IR",{maximumFractionDigits:2})+"٪";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -842,21 +896,21 @@ function showTab(name){
   panel.style.setProperty("display",active?"block":"none","important");
   panel.setAttribute("aria-hidden",active?"false":"true");
  });
- document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button=>{
+ document.querySelectorAll(".sidebar-nav .tab[data-tab],.nav-submenu-portal .tab[data-tab]").forEach(button=>{
   const active=button.dataset.tab===name;
   button.classList.toggle("active",active);
   if(active)button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
  });
  document.querySelectorAll(".sidebar-nav .nav-group").forEach(group=>{
-  const child=group.querySelector('.nav-submenu .tab[data-tab="'+name+'"]');
+  const child=navSubmenu(group)?.querySelector('.tab[data-tab="'+name+'"]');
   const accessible=!!child&&!child.classList.contains("hidden")&&!group.hidden;
   group.classList.toggle("has-active",accessible);
   const toggle=group.querySelector(":scope > .nav-group-toggle");
   if(toggle)toggle.classList.toggle("active",accessible);
   setNavGroupOpen(group,accessible);
  });
- const selected=document.querySelector('.sidebar-nav .tab[data-tab="'+name+'"]');
+ const selected=document.querySelector('.sidebar-nav .tab[data-tab="'+name+'"],.nav-submenu-portal .tab[data-tab="'+name+'"]');
  const heading=document.querySelector(".workspace .top h1");
  if(heading&&selected)heading.textContent=selected.textContent.trim();
  // Reset the page position after switching sections (including iOS Safari).
@@ -879,9 +933,9 @@ await Promise.all(jobs);applyAccess();$("connection").textContent="اتصال ب
 function applyAccess(){
 document.querySelectorAll("[data-perm]").forEach(el=>el.classList.toggle("hidden",!can(el.dataset.perm)));
 document.querySelectorAll("[data-admin]").forEach(el=>el.classList.toggle("hidden",me.role!=="admin"));
-if(me.must_change_password){document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}
+if(me.must_change_password){document.querySelectorAll(".sidebar-nav .tab[data-tab],.nav-submenu-portal .tab[data-tab]").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}
 document.querySelectorAll(".sidebar-nav .nav-group").forEach(group=>{
- const children=[...group.querySelectorAll(".nav-submenu .tab")];
+ const children=[...(navSubmenu(group)?.querySelectorAll(".tab")||[])];
  group.hidden=!children.some(item=>!item.classList.contains("hidden"));
 });
 }

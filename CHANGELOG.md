@@ -1,3 +1,11 @@
+## 1.2.8 — 2026-12-11
+- Rebuilt mobile navigation layout to prevent the fixed bottom bar, copyright credit and submenu from overlapping the page or one another.
+- Moved mobile submenus to the document layer so iOS Safari scrolling containers and backdrop filters cannot clip or intercept menu taps.
+- Kept desktop submenus in their original sidebar groups and synchronized placement on viewport resize/orientation changes.
+- Added outside-tap and Escape dismissal, accessible expanded state, touch targets and reserved page space for the bottom navigation.
+- Expanded browser navigation coverage to portrait, landscape, narrow-phone and desktop viewports.
+- Preserved the existing D1 binding, schema, user records, invoices, financial calculations, authentication, permissions, logo and creator copyright.
+
 ## 1.2.7 — 2026-12-11
 - Replaced capture-phase delegated navigation with direct click listeners for every group toggle and submenu item.
 - Kept the merged groups functional: Registration (service entry and customers), Definitions (services, doctors, operators and commissions), and Users (user management and password change).
