@@ -17,7 +17,7 @@ async function runViewport(browser,width,height,mobile){
   await page.evaluate(()=>{me={role:"admin",permissions:{},display_name:"آزمون",must_change_password:false};document.body.classList.add("authenticated");document.querySelector("#appView").classList.remove("hidden");applyAccess();showTab("overview");});
   const groups=[{id:"registration",tabs:["invoices","customers"]},{id:"definitions",tabs:["services","doctors","operators","commissions"]},{id:"users",tabs:["users","password"]}];
   for(const data of groups){
-   const group=page.locator('.sidebar-nav .nav-group[data-nav-group="'+data.id+'"]');const toggle=group.locator(":scope > .nav-group-toggle");const submenu=page.locator('.nav-submenu[data-nav-group-owner="'+data.id+'"], .nav-submenu-portal').filter({has:page.locator('.tab[data-nav-group-owner="'+data.id+'"]')});
+   const group=page.locator('.sidebar-nav .nav-group[data-nav-group="'+data.id+'"]');const toggle=group.locator(":scope > .nav-group-toggle");const submenu=page.locator('.nav-group[data-nav-group="'+data.id+'"] .nav-submenu, body > .nav-submenu-portal').filter({has:page.locator('.tab[data-nav-group-owner="'+data.id+'"]')});
    await toggle.click();assert(await group.evaluate(e=>e.classList.contains("is-open")),"Group did not open "+data.id);assert(await visible(submenu),"Submenu hidden "+data.id);
    const pos=await submenu.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}});
    assert(pos.top>=0&&pos.bottom<=height&&pos.left>=0&&pos.right<=width,"Submenu outside viewport "+JSON.stringify(pos));
@@ -26,7 +26,7 @@ async function runViewport(browser,width,height,mobile){
    for(const name of data.tabs){
     if(!(await group.evaluate(e=>e.classList.contains("is-open")))){await toggle.click();assert(await visible(submenu),"Submenu failed to reopen for "+name)}
     const item=submenu.locator('.tab[data-tab="'+name+'"]');await item.click();
-    const state=await page.evaluate(n=>{const visible=[...document.querySelectorAll(".panel[id^='panel-']")].filter(p=>!p.hidden&&getComputedStyle(p).display!=="none"&&p.getClientRects().length).map(p=>p.id);const b=document.querySelector('.sidebar-nav .tab[data-tab="'+n+'"]')||document.querySelector('.nav-submenu-portal .tab[data-tab="'+n+'"]');return {visible,active:!!b&&b.classList.contains("active")}},name);
+    const state=await page.evaluate(n=>{const visible=[...document.querySelectorAll(".panel[id^='panel-']")].filter(p=>!p.hidden&&getComputedStyle(p).display!=="none"&&p.getClientRects().length).map(p=>p.id);const b=document.querySelector('.sidebar-nav .tab[data-tab="'+n+'"],.nav-submenu-portal .tab[data-tab="'+n+'"]');return {visible,active:!!b&&b.classList.contains("active")}},name);
     assert(state.visible.length===1&&state.visible[0]==="panel-"+name&&state.active,"Page action failed "+name+" "+JSON.stringify(state));
     if(mobile)assert(await submenu.evaluate(e=>e.hidden),"Mobile submenu did not close after selection "+name);
    }
