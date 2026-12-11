@@ -1,3 +1,11 @@
+## 1.2.7 — 2026-12-11
+- Replaced capture-phase delegated navigation with direct click listeners for every group toggle and submenu item.
+- Kept the merged groups functional: Registration (service entry and customers), Definitions (services, doctors, operators and commissions), and Users (user management and password change).
+- Synchronized submenu visibility, ARIA state, selected page visibility and mobile close behavior.
+- Added real Chromium browser regression tests for all 10 pages at desktop and mobile viewport sizes, using the production application script and real menu listeners.
+- Bumped the PWA shell cache to v7 so installed clients fetch the corrected interface.
+- No D1 schema, user records, invoices, financial calculations, authentication rules or permissions were changed.
+
 ## 1.2.3 — 2026-12-10
 - Standardized the app-wide footer copyright as “© [current year] White Rose Clinic · کلیه حقوق محفوظ است” with a live Persian date.
 - Preserved copyright at the bottom of the app and sidebar; made the creator name in printed invoices clickable to Telegram.
