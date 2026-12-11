@@ -875,7 +875,7 @@ function setNavGroupOpen(group,open){
  const submenu=navSubmenu(group);
  const expanded=!!open;
  group.classList.toggle("is-open",expanded);
- if(toggle)toggle.setAttribute("aria-expanded",expanded?"true":"false");
+ if(toggle){toggle.setAttribute("aria-expanded",expanded?"true":"false");toggle.classList.toggle("active",expanded||group.classList.contains("has-active"));}
  if(submenu){
   submenu.hidden=!expanded;
   submenu.setAttribute("aria-hidden",expanded?"false":"true");
