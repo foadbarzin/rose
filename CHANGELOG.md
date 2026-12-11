@@ -1,3 +1,11 @@
+## 1.3.1 — 2026-12-11
+- Anchor mobile submenu panels to the active navigation item and place them directly above the bottom navigation.
+- Reduce submenu width, height, spacing and button dimensions for a compact two-column layout.
+- Reserve scroll space while a submenu is open so lower form fields remain reachable.
+- Move the submenu close control to the right side of its RTL heading.
+- Add browser regression assertions for compact panel dimensions and separation from bottom navigation.
+- No database schema, records, users, invoices, permissions, authentication, or financial calculations changed.
+
 ## 1.3.0 — 2026-12-11
 - Removed duplicate logout actions from the bottom navigation and sidebar; the workspace header logout remains the single exit action.
 - Reworked mobile submenus into compact, titled two-column panels with a close control, smaller consistent actions and clearer active states.
