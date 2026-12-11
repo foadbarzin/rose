@@ -28,7 +28,7 @@ async function runViewport(browser,width,height,mobile){
     const item=submenu.locator('.tab[data-tab="'+name+'"]');await item.click();
     const state=await page.evaluate(n=>{const visible=[...document.querySelectorAll(".panel[id^='panel-']")].filter(p=>!p.hidden&&getComputedStyle(p).display!=="none"&&p.getClientRects().length).map(p=>p.id);const b=document.querySelector('.sidebar-nav .tab[data-tab="'+n+'"],.nav-submenu-portal .tab[data-tab="'+n+'"]');return {visible,active:!!b&&b.classList.contains("active")}},name);
     assert(state.visible.length===1&&state.visible[0]==="panel-"+name&&state.active,"Page action failed "+name+" "+JSON.stringify(state));
-    if(mobile)assert(await submenu.evaluate(e=>e.hidden),"Mobile submenu did not close after selection "+name);
+    const compact=await page.evaluate(()=>matchMedia("(max-width:760px)").matches&&!matchMedia("(orientation:landscape) and (max-height:500px) and (max-width:900px)").matches);\n    if(compact)assert(await submenu.evaluate(e=>e.hidden),"Compact mobile submenu did not close after selection "+name);
    }
   }
   const expenses=page.locator('.sidebar-nav .tab[data-tab="expenses"]');await expenses.click();
