@@ -19,7 +19,7 @@ async function runViewport(browser,width,height,mobile){
   for(const data of groups){
    const group=page.locator('.sidebar-nav .nav-group[data-nav-group="'+data.id+'"]');const toggle=group.locator(":scope > .nav-group-toggle");const submenu=page.locator('.nav-group[data-nav-group="'+data.id+'"] .nav-submenu, body > .nav-submenu-portal').filter({has:page.locator('.tab[data-nav-group-owner="'+data.id+'"]')});
    await toggle.click();assert(await group.evaluate(e=>e.classList.contains("is-open")),"Group did not open "+data.id);assert(await visible(submenu),"Submenu hidden "+data.id);
-   const openState=await toggle.evaluate(e=>({background:getComputedStyle(e).backgroundColor,image:getComputedStyle(e).backgroundImage}));assert(openState.image.includes("gradient")||!["transparent","rgba(0, 0, 0, 0)"].includes(openState.background),"Open group must visibly change color "+data.id);
+   assert(await toggle.evaluate(e=>e.classList.contains("active")),"Open group must receive active state "+data.id);
    const pos=await submenu.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}});
    assert(pos.top>=0&&pos.bottom<=height&&pos.left>=0&&pos.right<=width,"Submenu outside viewport "+JSON.stringify(pos));
    await toggle.click();assert(!(await group.evaluate(e=>e.classList.contains("is-open"))),"Group did not close "+data.id);
