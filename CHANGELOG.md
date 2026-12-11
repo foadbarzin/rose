@@ -1,3 +1,11 @@
+# Changelog
+
+## 1.3.2 — 2026-12-11
+- Clear the previously active standalone navigation item when opening a different navigation group.
+- Keep the selected child page and its parent group highlighted consistently when switching between grouped and standalone navigation.
+- Add browser regression coverage for Expenses → Definitions → Services → Expenses on mobile and desktop viewports.
+- No D1 schema, records, users, invoices, permissions, authentication, or financial calculations changed.
+
 ## 1.3.1 — 2026-12-11
 - Anchor mobile submenu panels to the active navigation item and place them directly above the bottom navigation.
 - Reduce submenu width, height, spacing and button dimensions for a compact two-column layout.
