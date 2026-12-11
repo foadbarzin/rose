@@ -39,4 +39,4 @@ async function runViewport(browser,width,height,mobile){
   console.log("PASS all grouped menu actions, submenu geometry and footer layout at "+width+"x"+height);
  }finally{await page.close();await new Promise(resolve=>server.close(resolve))}
 }
-(async()=>{const browser=await chromium.launch({headless:true});try{await runViewport(browser,1440,1000,false);await runViewport(browser,390,844,true);await runViewport(browser,844,390,true);await runViewport(browser,707,1536,true);await runViewport(browser,375,667,true);console.log("PASS navigation regression suite")}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{const browser=await chromium.launch({headless:true});try{await runViewport(browser,1440,1000,false);await runViewport(browser,390,844,true);await runViewport(browser,736,390,true);\n await runViewport(browser,844,390,true);await runViewport(browser,707,1536,true);await runViewport(browser,375,667,true);console.log("PASS navigation regression suite")}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
