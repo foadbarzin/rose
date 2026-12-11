@@ -110,7 +110,7 @@ assert ".powered-by{display:block!important" in html, "Powered by credit must re
 assert 'class="mobile-powered-by"' in html and 'Powered by' in html and 'href="https://t.me/FoadBarzin"' in html, "Mobile creator credit must remain visible and clickable"
 assert 'class="command-credit">Powered by Foad Barzin</small>' not in html, "Creator credit must not be placed under the mobile header title"
 assert 'id="mobile-powered-by-v120"' in html, "Mobile creator credit positioning styles must be present"
-assert '© <span id="copyrightYear">2026</span> White Rose Clinic · کلیه حقوق محفوظ است' in html and 'id="copyrightDate"' in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright, live date and clickable creator link must be visible"
+assert 'Copyright © <span id="copyrightYear">2026</span> White Rose Clinic · All rights reserved · کلیه حقوق محفوظ است' in html and 'id="copyrightDate"' in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright, live date and clickable creator link must be visible"
 assert "تاریخ چاپ:" in html and 'Powered by <a href="https://t.me/FoadBarzin"' in html, "Printed invoices must include copyright, print date and clickable creator link"
 
 # v1.1.9 approved logo and copyright regression checks.
