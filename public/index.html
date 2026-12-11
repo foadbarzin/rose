@@ -896,7 +896,7 @@ function showTab(name){
   panel.style.setProperty("display",active?"block":"none","important");
   panel.setAttribute("aria-hidden",active?"false":"true");
  });
- document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(button=>{
+ document.querySelectorAll(".sidebar-nav .tab[data-tab],.nav-submenu-portal .tab[data-tab]").forEach(button=>{
   const active=button.dataset.tab===name;
   button.classList.toggle("active",active);
   if(active)button.setAttribute("aria-current","page");
@@ -910,7 +910,7 @@ function showTab(name){
   if(toggle)toggle.classList.toggle("active",accessible);
   setNavGroupOpen(group,accessible);
  });
- const selected=document.querySelector('.sidebar-nav .tab[data-tab="'+name+'"]');
+ const selected=document.querySelector('.sidebar-nav .tab[data-tab="'+name+'"],.nav-submenu-portal .tab[data-tab="'+name+'"]');
  const heading=document.querySelector(".workspace .top h1");
  if(heading&&selected)heading.textContent=selected.textContent.trim();
  // Reset the page position after switching sections (including iOS Safari).
@@ -933,7 +933,7 @@ await Promise.all(jobs);applyAccess();$("connection").textContent="اتصال ب
 function applyAccess(){
 document.querySelectorAll("[data-perm]").forEach(el=>el.classList.toggle("hidden",!can(el.dataset.perm)));
 document.querySelectorAll("[data-admin]").forEach(el=>el.classList.toggle("hidden",me.role!=="admin"));
-if(me.must_change_password){document.querySelectorAll(".sidebar-nav .tab[data-tab]").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}
+if(me.must_change_password){document.querySelectorAll(".sidebar-nav .tab[data-tab],.nav-submenu-portal .tab[data-tab]").forEach(b=>b.classList.toggle("hidden",b.dataset.tab!=="password"));showTab("password")}
 document.querySelectorAll(".sidebar-nav .nav-group").forEach(group=>{
  const children=[...(navSubmenu(group)?.querySelectorAll(".tab")||[])];
  group.hidden=!children.some(item=>!item.classList.contains("hidden"));
