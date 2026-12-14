@@ -1,3 +1,12 @@
+## 1.4.0 — 2026-12-14
+- Add admin-only Telegram chat ID settings; bot token is read only from the Cloudflare TELEGRAM_BOT_TOKEN secret.
+- Send an invoice notification after the immutable invoice transaction succeeds; Telegram delivery failures do not undo invoice creation.
+- Require administrator approval before issuing invoices with a whole-invoice discount; approvals create the invoice and rejected requests remain auditable.
+- Add an admin information-management panel for selective and bulk soft-deactivation; financial invoices and invoice items remain immutable.
+- Add optional browser-generated ambient audio with explicit opt-in, off by default, and a volume control.
+- Additive D1 migration only; existing clinic records and financial history are preserved.
+- Bump the PWA shell cache to v14.
+ 
 # Changelog
 
 ## 1.3.2 — 2026-12-11
