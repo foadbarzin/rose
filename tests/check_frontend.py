@@ -168,3 +168,11 @@ assert 'data-icon="wallet"' in html and 'data-icon="trending-up"' in html, "Dash
 assert '#appView .sidebar-nav .tab:before{content:none!important;display:none!important}' in html, "Legacy pseudo-icons must be disabled"
 assert html.index('id="connection"') < html.index('id="dashboardRefresh"') < html.index('id="logoutBtn"'), "Refresh must be beside connection status in the top row"
 assert "نسخه ۱.۴.۳ · تغییرات" in html and '<strong>۱.۴.۳</strong>' in html, "Header and release notes must show 1.4.3"
+
+# v1.4.4: mobile UI locked to the user-provided reference screenshot.
+assert 'id="reference-mobile-layout-v144"' in html, "Reference-matched mobile stylesheet missing"
+assert 'class="dashboard-heading-icon"' in html and 'class="range-heading-icon"' in html, "Reference dashboard/report heading icons missing"
+assert 'نسخه ۱.۴.۴ · تغییرات' in html and '<strong>۱.۴.۴</strong>' in html, "Release label must show 1.4.4"
+assert '#appView .sidebar-nav>.tab,#appView .sidebar-nav>.nav-group' in html, "Five-item mobile dock styles missing"
+assert '#appView .mobile-powered-by{display:block!important;position:static!important' in html, "Mobile copyright must sit inside the bottom navigation dock"
+assert 'grid-template-columns:repeat(2,minmax(0,1fr))!important' in html, "Two-column mobile KPI layout missing"
