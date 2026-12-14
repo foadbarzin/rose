@@ -19,4 +19,5 @@ CREATE TABLE IF NOT EXISTS clinic_discount_requests (
   invoice_id TEXT REFERENCES clinic_invoices(id) ON DELETE RESTRICT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+ALTER TABLE clinic_discount_requests ADD COLUMN amount_rial INTEGER NOT NULL DEFAULT 0 CHECK(amount_rial >= 0);
 CREATE INDEX IF NOT EXISTS idx_clinic_discount_requests_status ON clinic_discount_requests(status,created_at);
