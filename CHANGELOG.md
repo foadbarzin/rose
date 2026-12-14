@@ -1,3 +1,10 @@
+## 1.4.2 — 2026-12-14
+- Move the dashboard refresh action directly beside the daily, weekly, monthly and custom date-range controls on mobile and desktop.
+- Remove the auto-push spacing that forced the refresh button onto a separate row and created excess blank space in the dashboard toolbar.
+- Preserve the dashboard refresh handler, date filters, report data, and existing mobile layout.
+- Bump the PWA shell cache to v16 and app/API version to 1.4.2.
+- No database schema, user, invoice, permission, or financial data changes.
+
 ## 1.4.1 — 2026-12-14
 - Prevent portalled mobile navigation submenus from appearing over the login/setup screen before authentication.
 - Initialize closed mobile submenu portals as hidden and synchronize their accessibility state when navigation is reparented.
