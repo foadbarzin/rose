@@ -25,7 +25,7 @@ sw = sw_path.read_text(encoding="utf-8")
 assert 'url.pathname.startsWith("/api/")' in sw, "Private API responses must not be cached"
 
 required_ids = ["loginView", "setupPanel", "setupBtn", "appView", "customerForm", "serviceForm", "doctorForm",
-                "operatorForm", "invoiceForm", "expenseForm", "userForm", "passwordForm", "telegramSettingsForm", "discountRequestRows", "dataIds", "ambienceToggle"]
+                "operatorForm", "invoiceForm", "expenseForm", "userForm", "passwordForm", "telegramSettingsForm", "telegramSetupBtn", "telegramReportBtn", "telegramStatusText", "discountRequestRows", "dataIds", "ambienceToggle"]
 for element_id in required_ids:
     assert f'id="{element_id}"' in html, f"Missing UI element: {element_id}"
 print("Frontend JavaScript syntax and core UI structure: OK")
@@ -168,6 +168,10 @@ assert 'data-icon="wallet"' in html and 'data-icon="trending-up"' in html, "Dash
 assert '#appView .sidebar-nav .tab:before{content:none!important;display:none!important}' in html, "Legacy pseudo-icons must be disabled"
 assert html.index('id="connection"') < html.index('id="dashboardRefresh"') < html.index('id="logoutBtn"'), "Refresh must be beside connection status in the top row"
 assert "نسخه ۱.۴.۵ · تغییرات" in html and '<strong>۱.۴.۵</strong>' in html, "Header and release notes must show 1.4.3"
+
+# v1.4.5: Telegram manager reporting and protected webhook controls.
+assert "telegramSetupBtn" in html and "telegramReportBtn" in html, "Telegram manager controls missing"
+assert "/api/admin/telegram/setup" in html and "/api/admin/telegram/send-report" in html, "Telegram report API controls missing"
 
 # v1.4.4: mobile UI locked to the user-provided reference screenshot.
 assert 'id="reference-mobile-layout-v144"' in html, "Reference-matched mobile stylesheet missing"
