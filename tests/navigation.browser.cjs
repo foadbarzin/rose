@@ -13,8 +13,8 @@ async function runViewport(browser,width,height,mobile){
  const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});const compactViewport=width<=760&&!(height<=500&&width<=900);const errors=[];page.on("pageerror",e=>errors.push(e.message));
  try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/",{waitUntil:"domcontentloaded"});
-  assert(html.includes("نسخه ۱.۴.۳ · تغییرات")&&html.includes("<strong>۱.۴.۳</strong>"),"Application version must be 1.4.3 in header and release notes");
-  assert(sw.includes("white-rose-shell-v17"),"Service worker cache must be v15");
+  assert(html.includes("نسخه ۱.۴.۴ · تغییرات")&&html.includes("<strong>۱.۴.۳</strong>"),"Application version must be 1.4.4 in header and release notes");
+  assert(sw.includes("white-rose-shell-v18"),"Service worker cache must be v15");
   await page.waitForFunction(()=>typeof showTab==="function"&&typeof bindNavigation==="function");
   await page.evaluate(()=>{me={role:"admin",permissions:{},display_name:"آزمون",must_change_password:false};document.body.classList.add("authenticated");document.querySelector("#appView").classList.remove("hidden");applyAccess();showTab("overview");});
   assert(await page.locator("#logoutBtn").count()===1,"Top logout action must remain");assert(await page.locator("#mobileLogout,#sidebarLogout").count()===0,"Duplicate bottom/sidebar logout actions must be removed");
