@@ -146,3 +146,5 @@ assert "Intl.DateTimeFormat(\"en-u-ca-persian-nu-latn\"" in html, "Jalali conver
 assert "function jalaliMonthLength(y,m){const start=jalaliGregorian(y,m,1)" in html, "Jalali month length must use the same calendar conversion"
 
 assert html.count('href="https://t.me/FoadBarzin"') >= 3, "Footer, mobile and desktop creator names must all link to Telegram"
+
+# White Rose Clinic 1.4.0 feature-panel coverage is included above.
