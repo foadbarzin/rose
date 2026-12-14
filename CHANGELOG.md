@@ -1,3 +1,11 @@
+## 1.4.1 — 2026-12-14
+- Prevent portalled mobile navigation submenus from appearing over the login/setup screen before authentication.
+- Initialize closed mobile submenu portals as hidden and synchronize their accessibility state when navigation is reparented.
+- Reject submenu-open requests outside an authenticated session and close any stale open groups before entering a session.
+- Preserve the existing anchored two-column mobile submenu layout, navigation destinations, copyright, and all 1.4.0 clinic features.
+- Bump the PWA shell cache to v15 so mobile clients receive the corrected navigation.
+- No D1 schema, records, users, invoices, permissions, authentication data, or financial calculations changed.
+
 ## 1.4.0 — 2026-12-14
 - Add admin-only Telegram chat ID settings; bot token is read only from the Cloudflare TELEGRAM_BOT_TOKEN secret.
 - Send an invoice notification after the immutable invoice transaction succeeds; Telegram delivery failures do not undo invoice creation.

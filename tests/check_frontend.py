@@ -103,8 +103,8 @@ assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print v
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
 
 # Dashboard data and copyright/version regression checks (v1.1.8).
-assert "نسخه ۱.۴.۰ · تغییرات" in html, "Header version must match the release notes"
-assert '<strong>۱.۴.۰</strong>' in html, "Release dialog must show the current version"
+assert "نسخه ۱.۴.۱ · تغییرات" in html, "Header version must match the 1.4.1 release notes"
+assert '<strong>۱.۴.۱</strong>' in html, "Release dialog must show 1.4.1"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert 'class="powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must remain visible in the sidebar"
@@ -116,7 +116,7 @@ assert 'Copyright © <span id="copyrightYear">2026</span> White Rose Clinic · A
 assert "تاریخ چاپ:" in html and 'Powered by <a href="https://t.me/FoadBarzin"' in html, "Printed invoices must include copyright, print date and clickable creator link"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۴.۰ · تغییرات" in html, "Header version must match current release"
+assert "نسخه ۱.۴.۱ · تغییرات" in html, "Header version must match current release"
 assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "White Rose Clinic · کلیه حقوق محفوظ است" in html and "تاریخ چاپ:" in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright and clickable print creator link must remain present"
@@ -148,3 +148,11 @@ assert "function jalaliMonthLength(y,m){const start=jalaliGregorian(y,m,1)" in h
 assert html.count('href="https://t.me/FoadBarzin"') >= 3, "Footer, mobile and desktop creator names must all link to Telegram"
 
 # White Rose Clinic 1.4.0 feature-panel coverage is included above.
+
+# v1.4.1: portalled mobile menus must stay hidden on login and closed until selected.
+assert 'id="mobile-navigation-auth-guard"' in html, "Mobile submenu auth guard CSS missing"
+assert 'body:not(.authenticated)>.nav-submenu-portal{display:none!important' in html, "Portalled menus must never render on the login screen"
+assert 'const closed=!group.classList.contains("is-open")' in html and 'submenu.hidden=closed' in html, "Closed submenu portals must initialize hidden"
+assert 'if(open&&!document.body.classList.contains("authenticated"))open=false' in html, "Unauthenticated users must not open navigation groups"
+assert 'async function enter(){document.querySelectorAll("#appView .sidebar-nav .nav-group").forEach(group=>setNavGroupOpen(group,false));' in html, "Stale menus must close before entering a new session"
+assert "نسخه ۱.۴.۱ · تغییرات" in html and '<strong>۱.۴.۱</strong>' in html, "Header and release notes must match 1.4.1"
