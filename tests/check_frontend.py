@@ -157,12 +157,9 @@ assert 'if(open&&!document.body.classList.contains("authenticated"))open=false' 
 assert 'async function enter(){document.querySelectorAll("#appView .sidebar-nav .nav-group").forEach(group=>setNavGroupOpen(group,false));' in html, "Stale menus must close before entering a new session"
 assert "نسخه ۱.۴.۳ · تغییرات" in html and '<strong>۱.۴.۳</strong>' in html, "Header and release notes must match 1.4.1"
 
-# v1.4.2: dashboard refresh stays beside the date-range controls.
-assert 'class="range-pills"' in html and 'id="dashboardRefresh"' in html, "Dashboard date controls and refresh action must exist"
-assert html.index('data-range="custom"') < html.index('id="dashboardRefresh"') < html.index('id="rangeCustom"'), "Refresh button must sit directly after the date-range buttons"
-assert '.refresh-button{margin-right:0;flex:0 0 auto}' in html, "Refresh button must not be auto-pushed to a separate row"
-assert "نسخه ۱.۴.۳ · تغییرات" in html and '<strong>۱.۴.۳</strong>' in html, "Header and release notes must show 1.4.2"
-
+# v1.4.2 placement was superseded by the v1.4.3 dashboard-header layout.
+assert 'id="connection"' in html and 'id="dashboardRefresh"' in html and 'id="logoutBtn"' in html, "Dashboard header actions must exist"
+assert html.index('id="connection"') < html.index('id="dashboardRefresh"') < html.index('id="logoutBtn"'), "Refresh must be beside connection status in the top row"
 # v1.4.3: unified inline SVG icon family and dashboard refresh placement.
 assert 'id="unified-clinic-icon-system-v143"' in html, "Unified icon stylesheet missing"
 assert 'id="unified-clinic-icon-renderer-v143"' in html, "Unified SVG icon renderer missing"
