@@ -1,3 +1,11 @@
+## 1.4.3 — 2026-12-14
+- Standardize navigation, dashboard KPI, and action icons with one lightweight inline SVG outline family.
+- Use consistent stroke width, sizing, alignment, and clinic colors across navigation and dashboard cards.
+- Remove legacy pseudo-element glyphs to prevent duplicate or mismatched navigation icons.
+- Move dashboard refresh beside the connection status in the dashboard heading row while preserving its loading and refresh behavior.
+- Bump the PWA shell cache to v17 and app/API version to 1.4.3.
+- No database schema, users, invoices, permissions, or financial data changed.
+
 ## 1.4.2 — 2026-12-14
 - Move the dashboard refresh action directly beside the daily, weekly, monthly and custom date-range controls on mobile and desktop.
 - Remove the auto-push spacing that forced the refresh button onto a separate row and created excess blank space in the dashboard toolbar.

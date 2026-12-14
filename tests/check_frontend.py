@@ -103,8 +103,8 @@ assert 'window.print()' in html and 'لوگوی رز سفید' in html, "Print v
 assert 'invoice-actions' in html and 'invoice-print-and-ux-v115' in html, "Invoice actions and UI polish styles must be present"
 
 # Dashboard data and copyright/version regression checks (v1.1.8).
-assert "نسخه ۱.۴.۲ · تغییرات" in html, "Header version must match the 1.4.1 release notes"
-assert '<strong>۱.۴.۲</strong>' in html, "Release dialog must show 1.4.1"
+assert "نسخه ۱.۴.۳ · تغییرات" in html, "Header version must match the 1.4.1 release notes"
+assert '<strong>۱.۴.۳</strong>' in html, "Release dialog must show 1.4.1"
 assert "for(let n=0;n<31;n++)" in html, "Jalali month start must be found by date traversal"
 assert "پاسخ داشبورد ناقص است" in html and "دریافت اطلاعات ناموفق" in html, "Dashboard errors must not be silently shown as zero"
 assert 'class="powered-by">Powered by <a href="https://t.me/FoadBarzin"' in html and '<strong>Foad Barzin</strong></a></div>' in html, "Clickable Powered by credit must remain visible in the sidebar"
@@ -116,7 +116,7 @@ assert 'Copyright © <span id="copyrightYear">2026</span> White Rose Clinic · A
 assert "تاریخ چاپ:" in html and 'Powered by <a href="https://t.me/FoadBarzin"' in html, "Printed invoices must include copyright, print date and clickable creator link"
 
 # v1.1.9 approved logo and copyright regression checks.
-assert "نسخه ۱.۴.۲ · تغییرات" in html, "Header version must match current release"
+assert "نسخه ۱.۴.۳ · تغییرات" in html, "Header version must match current release"
 assert "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoF" in html, "Verified gold line-art logo must be embedded"
 assert "data:image/webp;base64,UklGRsoMAABXRUJQVlA4IL4M" in html, "Approved White Rose emblem must be embedded"
 assert "White Rose Clinic · کلیه حقوق محفوظ است" in html and "تاریخ چاپ:" in html and 'href="https://t.me/FoadBarzin"' in html, "Copyright and clickable print creator link must remain present"
@@ -155,10 +155,16 @@ assert 'body:not(.authenticated)>.nav-submenu-portal{display:none!important' in 
 assert 'const closed=!group.classList.contains("is-open")' in html and 'submenu.hidden=closed' in html, "Closed submenu portals must initialize hidden"
 assert 'if(open&&!document.body.classList.contains("authenticated"))open=false' in html, "Unauthenticated users must not open navigation groups"
 assert 'async function enter(){document.querySelectorAll("#appView .sidebar-nav .nav-group").forEach(group=>setNavGroupOpen(group,false));' in html, "Stale menus must close before entering a new session"
-assert "نسخه ۱.۴.۲ · تغییرات" in html and '<strong>۱.۴.۲</strong>' in html, "Header and release notes must match 1.4.1"
+assert "نسخه ۱.۴.۳ · تغییرات" in html and '<strong>۱.۴.۳</strong>' in html, "Header and release notes must match 1.4.1"
 
-# v1.4.2: dashboard refresh stays beside the date-range controls.
-assert 'class="range-pills"' in html and 'id="dashboardRefresh"' in html, "Dashboard date controls and refresh action must exist"
-assert html.index('data-range="custom"') < html.index('id="dashboardRefresh"') < html.index('id="rangeCustom"'), "Refresh button must sit directly after the date-range buttons"
-assert '.refresh-button{margin-right:0;flex:0 0 auto}' in html, "Refresh button must not be auto-pushed to a separate row"
-assert "نسخه ۱.۴.۲ · تغییرات" in html and '<strong>۱.۴.۲</strong>' in html, "Header and release notes must show 1.4.2"
+# v1.4.2 placement was superseded by the v1.4.3 dashboard-header layout.
+assert 'id="connection"' in html and 'id="dashboardRefresh"' in html and 'id="logoutBtn"' in html, "Dashboard header actions must exist"
+assert html.index('id="connection"') < html.index('id="dashboardRefresh"') < html.index('id="logoutBtn"'), "Refresh must be beside connection status in the top row"
+# v1.4.3: unified inline SVG icon family and dashboard refresh placement.
+assert 'id="unified-clinic-icon-system-v143"' in html, "Unified icon stylesheet missing"
+assert 'id="unified-clinic-icon-renderer-v143"' in html, "Unified SVG icon renderer missing"
+assert 'data-icon="home"' in html and 'data-icon="clipboard-list"' in html and 'data-icon="stethoscope"' in html, "Semantic navigation icons missing"
+assert 'data-icon="wallet"' in html and 'data-icon="trending-up"' in html, "Dashboard KPI icons missing"
+assert '#appView .sidebar-nav .tab:before{content:none!important;display:none!important}' in html, "Legacy pseudo-icons must be disabled"
+assert html.index('id="connection"') < html.index('id="dashboardRefresh"') < html.index('id="logoutBtn"'), "Refresh must be beside connection status in the top row"
+assert "نسخه ۱.۴.۳ · تغییرات" in html and '<strong>۱.۴.۳</strong>' in html, "Header and release notes must show 1.4.3"
