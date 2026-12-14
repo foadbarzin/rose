@@ -1208,7 +1208,7 @@ const saved=sessionStorage.getItem("wr_session"),savedUser=sessionStorage.getIte
 @media(max-width:760px){
  html,body{width:100%!important;min-height:100%!important;overflow-x:hidden!important;background:#F3F6F1!important;color:#243B33!important}
  body{background:linear-gradient(180deg,#EAF1EA 0,#F6F7F2 260px,#F3F6F1 100%)!important}
- #appView{display:block!important;width:100%!important;max-width:none!important;min-height:100dvh!important;background:transparent!important}
+ #appView:not(.hidden){display:block!important;width:100%!important;max-width:none!important;min-height:100dvh!important;background:transparent!important}#appView.hidden{display:none!important}
  #appView>.app-shell{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;min-height:100dvh!important;gap:0!important;background:transparent!important;overflow:visible!important}
  #appView>.app-shell>.workspace{order:0!important;display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 10px calc(126px + env(safe-area-inset-bottom))!important;overflow:visible!important;background:transparent!important}
  #appView .commandbar{position:relative!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:12px 14px 14px!important;border:1px solid rgba(214,177,95,.55)!important;border-top:0!important;border-radius:0 0 18px 18px!important;background:linear-gradient(105deg,#073B35,#0D554A 72%,#073B35)!important;color:#FFFDF5!important;box-shadow:0 5px 18px rgba(7,59,53,.13)!important}
