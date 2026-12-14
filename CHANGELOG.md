@@ -1,3 +1,9 @@
+## 1.4.4 — 2026-12-14
+- Rebuild the mobile dashboard to match the supplied reference: branded emerald header, dashboard title/actions/welcome sequence, report-range panel, two-column white KPI cards, and fixed five-item bottom navigation.
+- Match the reference palette, gold separators, icon alignment, spacing, and mobile copyright/creator-credit placement.
+- Preserve the existing desktop layout, menu navigation, report filters, data calculations, permissions, and D1 schema.
+- Bump app/API version to 1.4.4 and PWA shell cache to v18.
+
 ## 1.4.3 — 2026-12-14
 - Standardize navigation, dashboard KPI, and action icons with one lightweight inline SVG outline family.
 - Use consistent stroke width, sizing, alignment, and clinic colors across navigation and dashboard cards.
