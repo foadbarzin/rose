@@ -148,3 +148,11 @@ assert "function jalaliMonthLength(y,m){const start=jalaliGregorian(y,m,1)" in h
 assert html.count('href="https://t.me/FoadBarzin"') >= 3, "Footer, mobile and desktop creator names must all link to Telegram"
 
 # White Rose Clinic 1.4.0 feature-panel coverage is included above.
+
+# v1.4.1: portalled mobile menus must stay hidden on login and closed until selected.
+assert 'id="mobile-navigation-auth-guard"' in html, "Mobile submenu auth guard CSS missing"
+assert 'body:not(.authenticated)>.nav-submenu-portal{display:none!important' in html, "Portalled menus must never render on the login screen"
+assert 'const closed=!group.classList.contains("is-open")' in html and 'submenu.hidden=closed' in html, "Closed submenu portals must initialize hidden"
+assert 'if(open&&!document.body.classList.contains("authenticated"))open=false' in html, "Unauthenticated users must not open navigation groups"
+assert 'async function enter(){document.querySelectorAll("#appView .sidebar-nav .nav-group").forEach(group=>setNavGroupOpen(group,false));' in html, "Stale menus must close before entering a new session"
+assert "نسخه ۱.۴.۱ · تغییرات" in html and '<strong>۱.۴.۱</strong>' in html, "Header and release notes must match 1.4.1"
