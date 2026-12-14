@@ -162,7 +162,7 @@ async function telegramSendManagerReport(req,env,u){
 }
 
 async function adminSettings(req,env,u){
- if(req.method==="GET"){const rows=await env.DB.prepare("SELECT key,value FROM clinic_settings").all();return j({ok:true,data:Object.fromEntries((rows.results||[]).map(x=>[x.key,x.value]))})}
+ if(req.method==="GET"){const rows=await env.DB.prepare("SELECT key,value FROM clinic_settings WHERE key NOT LIKE '%secret%'").all();return j({ok:true,data:Object.fromEntries((rows.results||[]).map(x=>[x.key,x.value]))})}
  const b=await bodyOf(req);if(typeof b.telegram_chat_id!=="string"||b.telegram_chat_id.length>100)return fail("شناسه تلگرام نامعتبر است");
  await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_chat_id',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(b.telegram_chat_id.trim(),u.id).run();
  await audit(env,u,"settings.telegram_chat_id_updated","setting","telegram_chat_id");return j({ok:true})
