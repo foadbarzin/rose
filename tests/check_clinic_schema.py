@@ -12,9 +12,12 @@ required = {
     "clinic_users", "clinic_sessions", "clinic_login_attempts", "clinic_audit_log", "clinic_customers", "clinic_services",
     "clinic_providers", "clinic_provider_service_rates", "clinic_invoices",
     "clinic_invoice_items", "clinic_expenses", "clinic_invoice_sequences",
-    "clinic_sync_receipts"
+    "clinic_sync_receipts", "clinic_settings", "clinic_discount_requests"
 }
 assert required <= tables, required - tables
+assert "amount_rial" in {r[1] for r in db.execute("PRAGMA table_info(clinic_discount_requests)")}
+assert "is_active" in {r[1] for r in db.execute("PRAGMA table_info(clinic_customers)")}
+assert "is_active" in {r[1] for r in db.execute("PRAGMA table_info(clinic_expenses)")}
 legacy = {"users", "accounts", "transactions", "audit_log", "account_code_sequences", "document_sequences", "journal_entries", "journal_lines"}
 assert not (legacy & tables), f"Legacy finance tables remain: {legacy & tables}"
 
