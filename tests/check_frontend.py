@@ -165,6 +165,6 @@ assert 'id="unified-clinic-icon-system-v143"' in html, "Unified icon stylesheet 
 assert 'id="unified-clinic-icon-renderer-v143"' in html, "Unified SVG icon renderer missing"
 assert 'data-icon="home"' in html and 'data-icon="clipboard-list"' in html and 'data-icon="stethoscope"' in html, "Semantic navigation icons missing"
 assert 'data-icon="wallet"' in html and 'data-icon="trending-up"' in html, "Dashboard KPI icons missing"
-assert '.tab[data-tab]:before{content:none!important;display:none!important}' in html, "Legacy pseudo-icons must be disabled"
+assert '#appView .sidebar-nav .tab:before{content:none!important;display:none!important}' in html, "Legacy pseudo-icons must be disabled"
 assert html.index('id="connection"') < html.index('id="dashboardRefresh"') < html.index('id="logoutBtn"'), "Refresh must be beside connection status in the top row"
 assert "نسخه ۱.۴.۳ · تغییرات" in html and '<strong>۱.۴.۳</strong>' in html, "Header and release notes must show 1.4.3"
