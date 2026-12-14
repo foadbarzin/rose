@@ -91,8 +91,78 @@ async function sendInvoiceTelegram(env,data){
  const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:setting.value,text:message})});
  if(!response.ok)throw Error("Telegram HTTP "+response.status);
 }
+
+const TELEGRAM_MANAGER="Mohammadrezabigdeli1982";
+async function telegramApi(env,method,payload){
+ if(!env.TELEGRAM_BOT_TOKEN)throw Error("توکن امن ربات در Cloudflare تنظیم نشده است");
+ const r=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+ const data=await r.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
+ if(!r.ok||!data.ok)throw Error("Telegram API: "+(data.description||r.status));
+ return data.result;
+}
+async function telegramSetup(req,env,u){
+ if(!env.TELEGRAM_BOT_TOKEN)return fail("Secret با نام TELEGRAM_BOT_TOKEN تنظیم نشده است",503);
+ let row=await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first();
+ let secret=row?.value;
+ if(!secret){secret=token();await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_webhook_secret',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(secret,u.id).run()}
+ const webhook=new URL("/api/telegram/webhook",new URL(req.url).origin).toString();
+ await telegramApi(env,"setWebhook",{url:webhook,secret_token:secret,allowed_updates:["message"],drop_pending_updates:false});
+ await audit(env,u,"telegram.webhook_configured","setting","telegram_webhook");
+ return j({ok:true,message:"اتصال وب‌هوک تلگرام تنظیم شد.",data:{webhook_configured:true,manager_username:TELEGRAM_MANAGER,chat_linked:!!(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value}})
+}
+async function telegramWebhook(req,env){
+ const secret=(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first())?.value;
+ if(!secret||req.headers.get("x-telegram-bot-api-secret-token")!==secret)return fail("درخواست وب‌هوک نامعتبر است",403);
+ const update=await req.json().catch(()=>null),message=update?.message;
+ if(!message?.chat?.id||!message?.from)return j({ok:true});
+ const username=String(message.from.username||"").replace(/^@/,"").toLowerCase();
+ const textValue=String(message.text||"").trim();
+ if(username!==TELEGRAM_MANAGER.toLowerCase())return j({ok:true});
+ if(/^\/start(?:@\w+)?(?:\s|$)/i.test(textValue)){
+  await env.DB.prepare("INSERT INTO clinic_settings(key,value) VALUES('telegram_chat_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(String(message.chat.id)).run();
+  await telegramApi(env,"sendMessage",{chat_id:message.chat.id,text:"🌹 اتصال شما به گزارش‌های مدیریتی کلینیک رز سفید برقرار شد.\nبرای دریافت گزارش کامل فاکتورهای پرداخت‌شده، از مدیر سامانه بخواهید گزارش تلگرام را ارسال کند."});
+ }
+ return j({ok:true});
+}
+async function telegramActivityReport(env){
+ const latest=await env.DB.prepare("SELECT action,entity_type,created_at FROM clinic_audit_log WHERE action NOT IN ('auth.login','auth.logout') ORDER BY created_at DESC LIMIT 1").first();
+ const last=latest?.created_at||null;
+ const count=async(table,col="created_at")=>{const q="SELECT COUNT(*) n FROM "+table+(last?" WHERE "+col+">?":"");return (await (last?env.DB.prepare(q).bind(last):env.DB.prepare(q)).first())?.n||0};
+ const [customers,services,invoices,payments,expenses,appointments]=await Promise.all([count("clinic_customers"),count("clinic_services"),count("clinic_invoices"),count("clinic_payments"),count("clinic_expenses"),count("clinic_appointments")]);
+ const totals=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM clinic_customers) customers,(SELECT COUNT(*) FROM clinic_services) services,(SELECT COUNT(*) FROM clinic_invoices) invoices,(SELECT COUNT(*) FROM clinic_payments WHERE status='paid') paid_payments,(SELECT COUNT(*) FROM clinic_expenses) expenses,(SELECT COUNT(*) FROM clinic_appointments) appointments").first();
+ const days=last?Math.max(0,Math.floor((Date.now()-Date.parse(last))/86400000)):null;
+ return {latest,last_action:latest?.action||"بدون سابقه",days_without_activity:days,added_since_last:{customers,services,invoices,payments,expenses,appointments},totals};
+}
+function htmlEscape(v){return String(v??"—").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+async function sendTelegramLong(env,chatId,message){
+ const max=3900;const chunks=[];let current="";
+ for(const line of message.split("\n")){if((current+"\n"+line).length>max&&current){chunks.push(current);current=""}current+=(current?"\n":"")+line}
+ if(current)chunks.push(current);
+ for(const chunk of chunks)await telegramApi(env,"sendMessage",{chat_id:chatId,text:chunk,parse_mode:"HTML",disable_web_page_preview:true});
+ return chunks.length;
+}
+async function telegramSendManagerReport(req,env,u){
+ const chat=(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value;
+ if(!chat)return fail("مدیر هنوز ربات را Start نکرده است؛ مدیر باید با حساب @"+TELEGRAM_MANAGER+" ربات را Start کند.",409);
+ const activity=await telegramActivityReport(env);
+ const fmt=n=>Number(n||0).toLocaleString("en-US");
+ const lastText=activity.latest?.created_at?new Date(activity.latest.created_at).toLocaleString("fa-IR",{timeZone:"Asia/Tehran"}):"ثبت نشده";
+ let sent=0;
+ const summary="🌹 <b>گزارش مدیریتی کلینیک رز سفید</b>\nآخرین فعالیت عملیاتی: "+htmlEscape(lastText)+"\nاقدام آخر: "+htmlEscape(activity.last_action)+"\nمدت بدون فعالیت: "+(activity.days_without_activity??"نامشخص")+" روز\n\n<b>کل اطلاعات فعلی</b>\nمشتریان: "+fmt(activity.totals.customers)+"\nخدمات: "+fmt(activity.totals.services)+"\nفاکتورها: "+fmt(activity.totals.invoices)+"\nپرداخت‌های موفق: "+fmt(activity.totals.paid_payments)+"\nهزینه‌ها: "+fmt(activity.totals.expenses)+"\nنوبت‌ها: "+fmt(activity.totals.appointments)+"\n\n<b>ثبت‌شده پس از آخرین فعالیت</b>\nمشتریان: "+fmt(activity.added_since_last.customers)+" | خدمات: "+fmt(activity.added_since_last.services)+"\nفاکتورها: "+fmt(activity.added_since_last.invoices)+" | پرداخت‌ها: "+fmt(activity.added_since_last.payments)+"\nهزینه‌ها: "+fmt(activity.added_since_last.expenses)+" | نوبت‌ها: "+fmt(activity.added_since_last.appointments);
+ await sendTelegramLong(env,chat,summary);sent++;
+ const rows=(await env.DB.prepare("SELECT p.id payment_id,p.amount_rial paid_amount,p.method,p.paid_at,p.reference,p.status,i.id invoice_id,i.invoice_no,i.invoice_date,i.gross_rial,i.row_discount_rial,i.invoice_discount_rial,i.payable_rial,c.first_name||' '||c.last_name customer_name,c.phone,COALESCE(u.display_name,'—') received_by FROM clinic_payments p JOIN clinic_invoices i ON i.id=p.invoice_id JOIN clinic_customers c ON c.id=i.customer_id LEFT JOIN clinic_users u ON u.id=p.received_by WHERE p.status='paid' ORDER BY p.paid_at,p.id").all()).results||[];
+ for(const row of rows){
+  const items=(await env.DB.prepare("SELECT line_no,service_name_snapshot,doctor_name_snapshot,operator_name_snapshot,quantity,unit_price_rial,row_discount_rial,invoice_discount_share_rial,net_rial FROM clinic_invoice_items WHERE invoice_id=? ORDER BY line_no").bind(row.invoice_id).all()).results||[];
+  const itemText=items.map(x=>"\n"+x.line_no+". "+htmlEscape(x.service_name_snapshot)+" | تعداد: "+fmt(x.quantity)+" | فی: "+fmt(x.unit_price_rial)+" ریال | تخفیف ردیف: "+fmt(x.row_discount_rial)+" | سهم تخفیف فاکتور: "+fmt(x.invoice_discount_share_rial)+" | خالص: "+fmt(x.net_rial)+" ریال\nپزشک: "+htmlEscape(x.doctor_name_snapshot)+" | اپراتور: "+htmlEscape(x.operator_name_snapshot)).join("");
+  const message="🧾 <b>فاکتور پرداخت‌شده</b>\nشماره: <b>"+htmlEscape(row.invoice_no)+"</b>\nتاریخ فاکتور: "+htmlEscape(row.invoice_date)+"\nتاریخ پرداخت: "+htmlEscape(row.paid_at)+"\nمشتری: "+htmlEscape(row.customer_name)+"\nتلفن: "+htmlEscape(row.phone)+"\n\n<b>اقلام:</b>"+(itemText||"\nجزئیات ردیف ندارد")+"\n\nناخالص: "+fmt(row.gross_rial)+" ریال\nتخفیف ردیف: "+fmt(row.row_discount_rial)+" ریال\nتخفیف کلی: "+fmt(row.invoice_discount_rial)+" ریال\nمبلغ فاکتور: "+fmt(row.payable_rial)+" ریال\n<b>مبلغ این پرداخت: "+fmt(row.paid_amount)+" ریال</b>\nروش پرداخت: "+htmlEscape(row.method)+"\nشماره پیگیری: "+htmlEscape(row.reference)+"\nدریافت‌کننده: "+htmlEscape(row.received_by);
+  await sendTelegramLong(env,chat,message);sent++;
+ }
+ await audit(env,u,"telegram.manager_report_sent","telegram_report",null,{paid_invoice_payments:rows.length,messages_sent:sent});
+ return j({ok:true,message:"گزارش مدیریتی و جزئیات "+rows.length+" پرداخت موفق ارسال شد.",data:{paid_payment_records:rows.length,messages_sent:sent}})
+}
+
 async function adminSettings(req,env,u){
- if(req.method==="GET"){const rows=await env.DB.prepare("SELECT key,value FROM clinic_settings").all();return j({ok:true,data:Object.fromEntries((rows.results||[]).map(x=>[x.key,x.value]))})}
+ if(req.method==="GET"){const rows=await env.DB.prepare("SELECT key,value FROM clinic_settings WHERE key NOT LIKE '%secret%'").all();return j({ok:true,data:Object.fromEntries((rows.results||[]).map(x=>[x.key,x.value]))})}
  const b=await bodyOf(req);if(typeof b.telegram_chat_id!=="string"||b.telegram_chat_id.length>100)return fail("شناسه تلگرام نامعتبر است");
  await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_chat_id',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(b.telegram_chat_id.trim(),u.id).run();
  await audit(env,u,"settings.telegram_chat_id_updated","setting","telegram_chat_id");return j({ok:true})
@@ -125,12 +195,13 @@ async function invoiceDetail(req,env){const id=new URL(req.url).pathname.split("
 async function expense(req,env,u){if(req.method==="GET")return j({ok:true,data:await (await env.DB.prepare("SELECT id,title,amount_rial,expense_date,description,created_by,created_at,is_active FROM clinic_expenses WHERE is_active=1 ORDER BY expense_date DESC").all()).results||[]});const b=await bodyOf(req);if(!textOk(b.title,200)||!intOk(b.amount_rial,1)||!dateOk(b.expense_date))return fail("عنوان، مبلغ و تاریخ هزینه الزامی است");const id=uuid();await env.DB.prepare("INSERT INTO clinic_expenses(id,title,amount_rial,expense_date,description,created_by) VALUES(?,?,?,?,?,?)").bind(id,b.title.trim(),b.amount_rial,b.expense_date,b.description||null,u.id).run();await audit(env,u,"expense.created","expense",id);return j({ok:true,data:{id}},201)}
 async function dashboard(url,env){const from=url.searchParams.get("from"),to=url.searchParams.get("to");if(from&&!dateOk(from)||to&&!dateOk(to)||from&&to&&from>to)return fail("بازه تاریخ نامعتبر است");const a=await env.DB.prepare("SELECT COALESCE(SUM(payable_rial),0) revenue,(SELECT COALESCE(SUM(amount_rial),0) FROM clinic_expenses WHERE is_active=1 AND (? IS NULL OR expense_date>=?) AND (? IS NULL OR expense_date<=?)) expenses,(SELECT COALESCE(SUM(doctor_commission_rial),0) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) doctor_commission,(SELECT COALESCE(SUM(operator_commission_rial),0) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) operator_commission,(SELECT COUNT(*) FROM clinic_customers WHERE is_active=1 AND (? IS NULL OR substr(created_at,1,10)>=?) AND (? IS NULL OR substr(created_at,1,10)<=?)) customers,(SELECT COUNT(*) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) services,(SELECT COUNT(*) FROM clinic_invoices WHERE (? IS NULL OR invoice_date>=?) AND (? IS NULL OR invoice_date<=?)) invoices FROM clinic_invoices WHERE (? IS NULL OR invoice_date>=?) AND (? IS NULL OR invoice_date<=?)").bind(from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to).first();return j({ok:true,data:{...a,net_profit_rial:a.revenue-a.expenses}})}
 async function reportCommission(url,env,type){const from=url.searchParams.get("from"),to=url.searchParams.get("to");const col=type==="doctor"?"doctor":"operator";return env.DB.prepare("SELECT "+col+"_id provider_id,"+col+"_name_snapshot provider_name,SUM("+col+"_commission_rial) commission_rial,COUNT(*) service_count FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE "+col+"_id IS NOT NULL AND (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?) GROUP BY "+col+"_id,"+col+"_name_snapshot ORDER BY commission_rial DESC").bind(from,from,to,to).all().then(x=>j({ok:true,data:x.results}))}
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==="/api/health")return j({ok:true,application:"White Rose Clinic",version:"1.4.4",database:!!env.DB});if(req.method==="GET"&&["/","/index.html"].includes(url.pathname))return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin"}});
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==="/api/health")return j({ok:true,application:"White Rose Clinic",version:"1.4.5",database:!!env.DB});if(req.method==="GET"&&["/","/index.html"].includes(url.pathname))return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin"}});
 if(req.method==="GET"&&url.pathname==="/manifest.webmanifest")return new Response(MANIFEST,{headers:{"content-type":"application/manifest+json; charset=utf-8","cache-control":"public, max-age=3600"}});
 if(req.method==="GET"&&url.pathname==="/sw.js")return new Response(SERVICE_WORKER,{headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-cache","service-worker-allowed":"/"}});
 if(req.method==="GET"&&url.pathname==="/icon.svg")return new Response(ICON,{headers:{"content-type":"image/svg+xml","cache-control":"public, max-age=86400"}});
 if(!url.pathname.startsWith("/api/"))return fail("مسیر پیدا نشد",404);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type,authorization"}});if(!["GET","POST"].includes(req.method))return fail("روش درخواست پشتیبانی نمی‌شود",405);try{
 if(url.pathname==="/api/setup"&&req.method==="POST")return await setup(req,env);
+if(url.pathname==="/api/telegram/webhook"&&req.method==="POST")return await telegramWebhook(req,env);
 if(url.pathname==="/api/auth/login"&&req.method==="POST")return await login(req,env);
 const perm=permissionFor(url.pathname,req.method);
 const gate=await need(req,env,perm);if(gate.response)return gate.response;const u=gate.user;
@@ -145,6 +216,8 @@ if(url.pathname==="/api/invoices")return await invoice(req,env,u);
 if(url.pathname.startsWith("/api/invoices/")&&req.method==="GET")return await invoiceDetail(req,env);
 if(url.pathname==="/api/admin/users")return await adminUsers(req,env,u);
 if(url.pathname==="/api/admin/settings")return await adminSettings(req,env,u);
+if(url.pathname==="/api/admin/telegram/setup"&&req.method==="POST")return await telegramSetup(req,env,u);
+if(url.pathname==="/api/admin/telegram/send-report"&&req.method==="POST")return await telegramSendManagerReport(req,env,u);
 if(url.pathname==="/api/admin/discount-requests")return await discountRequests(req,env,u);
 if(url.pathname==="/api/admin/data")return await adminData(req,env,u);
 if(url.pathname==="/api/expenses")return await expense(req,env,u);
