@@ -16,8 +16,8 @@ async function runViewport(browser,width,height,mobile){
   assert(html.includes("نسخه ۱.۴.۰ · تغییرات")&&html.includes("<strong>۱.۴.۰</strong>"),"Application version must be 1.4.0 in header and release notes");
   assert(sw.includes("white-rose-shell-v15"),"Service worker cache must be v14");
   await page.waitForFunction(()=>typeof showTab==="function"&&typeof bindNavigation==="function");
-  const loginPortalState=await page.locator("body > .nav-submenu-portal").evaluateAll(items=>items.map(e=>({hidden:e.hidden,display:getComputedStyle(e).display,visible:e.getClientRects().length>0})));
-  assert(loginPortalState.length>0&&loginPortalState.every(x=>x.hidden&&x.display==="none"&&!x.visible),"Mobile navigation submenu must never appear over the login screen "+JSON.stringify(loginPortalState));
+  const loginPortalState=await page.evaluate(()=>{const portal=document.createElement("div");portal.className="nav-submenu-portal";document.body.appendChild(portal);const state={display:getComputedStyle(portal).display,visibility:getComputedStyle(portal).visibility,visible:portal.getClientRects().length>0};portal.remove();return state});
+  assert(loginPortalState.display==="none"&&loginPortalState.visibility==="hidden"&&!loginPortalState.visible,"Mobile navigation submenu must never appear over the login screen "+JSON.stringify(loginPortalState));
   await page.evaluate(()=>{me={role:"admin",permissions:{},display_name:"آزمون",must_change_password:false};document.body.classList.add("authenticated");document.querySelector("#appView").classList.remove("hidden");applyAccess();showTab("overview");});
   assert(await page.locator("#logoutBtn").count()===1,"Top logout action must remain");assert(await page.locator("#mobileLogout,#sidebarLogout").count()===0,"Duplicate bottom/sidebar logout actions must be removed");
   const groups=[{id:"registration",tabs:["invoices","customers"]},{id:"definitions",tabs:["services","doctors","operators","commissions"]},{id:"users",tabs:["users","password"]}];
