@@ -92,7 +92,7 @@ async function sendInvoiceTelegram(env,data){
  if(!response.ok)throw Error("Telegram HTTP "+response.status);
 }
 
-const TELEGRAM_MANAGER="Mohammadrezabigdeli1982";
+const TELEGRAM_MANAGER="foadbarzin";
 async function telegramApi(env,method,payload){
  if(!env.TELEGRAM_BOT_TOKEN)throw Error("توکن امن ربات در Cloudflare تنظیم نشده است");
  const r=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
