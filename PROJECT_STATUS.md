@@ -1,7 +1,7 @@
 # White Rose Clinic — Project Status
 
 Last updated: 2026-12-15
-Current production version: 1.5.0
+Current production version: 1.5.1
 GitHub repository: foadbarzin/rose
 Working branch: feature/white-rose-clinic-v1
 
@@ -11,6 +11,10 @@ Working branch: feature/white-rose-clinic-v1
 - D1 database: `white-rose-clinic-db`
 - D1 binding: `DB`
 - Telegram bot secret binding: `TELEGRAM_BOT_TOKEN`
+
+## 1.5.1 UI correction
+- Removed the duplicate dashboard server-connection badge. Only the header shows server connectivity.
+- Telegram diagnostics remain separate.
 
 ## 1.5.0 Telegram changes
 - Admin-only Telegram status endpoint checks bot identity, webhook URL, pending updates, Telegram's latest webhook error, and manager chat identity.
