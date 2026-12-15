@@ -1,7 +1,7 @@
 # White Rose Clinic — Project Status
 
 Last updated: 2026-12-15
-Current production version: 1.4.7
+Current production version: 1.4.8
 GitHub repository: foadbarzin/rose
 Working branch: feature/white-rose-clinic-v1
 
@@ -12,12 +12,11 @@ Working branch: feature/white-rose-clinic-v1
 - D1 binding: `DB`
 - Telegram bot secret binding is retained during Worker uploads.
 
-## 1.4.7 navigation changes
-- Mobile hamburger button explicitly opens/closes the right-side off-canvas drawer.
-- Drawer visibility, transform, pointer events, dimensions, and stacking order are synchronized directly.
-- Backdrop click, Escape, menu selection, resize, and orientation changes close the drawer.
-- Desktop retains the fixed right-to-left sidebar.
-- Release dialog and Worker health endpoint report version 1.4.7.
+## 1.4.8 navigation changes
+- Mobile menu uses a compact header and aligned vertical menu items.
+- Submenus remain inside the drawer and expand inline below their parent groups.
+- Outside-touch handling ignores taps inside submenu items so their click actions can run.
+- Desktop retains the fixed right-to-left sidebar and permission filtering.
 
 ## Data protection
 - No database migrations were changed or applied for this release.
