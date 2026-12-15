@@ -40,4 +40,7 @@ assert 'class="sidebar"' in html and 'class="workspace"' in html, "Desktop sideb
 assert "mobile-menu-button" in html and "mobile-nav-backdrop" in html, "Mobile hamburger drawer is missing"
 assert "mobile-nav-open" in html and "nav-submenu-portal" in html, "Mobile drawer/submenu behavior is missing"
 assert "Powered by" in html and "Foad Barzin" in html, "Creator copyright is missing"
+assert "mobile-hamburger-drawer-script-v148" in html, "Current hamburger interaction controller is missing"
+assert 'side.style.setProperty("transform","translate3d(0,0,0)"' in html, "Explicit mobile drawer open state is missing"
+assert "2147483001" in html, "Mobile drawer stacking layer is missing"
 print("PASS: Worker UI syntax, responsive navigation, PWA shell, and core clinic forms")
