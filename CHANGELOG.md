@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.8 — Mobile navigation and submenu rebuild (2026-12-15)
+- Rebuilt mobile navigation as a consistent vertical list with a compact brand header.
+- Submenus now expand inline inside the right-side drawer instead of being portalled behind/over the drawer.
+- Fixed outside-touch handling so tapping a submenu item does not close its parent before the click action.
+- Preserved desktop fixed sidebar and role/permission visibility.
+- No D1 migrations or financial/user data changes.
+
 ## 1.4.7 — Hamburger drawer interaction fix (2026-12-15)
 - Reworked mobile hamburger interaction with explicit open/close state and direct sidebar visibility, transform, pointer-event, and stacking updates.
 - Raised the mobile drawer/backdrop layer above dashboard content and preserved the fixed desktop sidebar.
