@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 — Single server connection indicator (2026-12-15)
+- Removed the second server connection badge beside the dashboard title.
+- Kept the header commandbar connection indicator as the single server connection status.
+- Kept Telegram connection diagnostics independent in the Telegram settings panel.
+- No D1 migrations or data changes.
+
 ## 1.5.0 — Telegram diagnostics and connection test (2026-12-15)
 - Added an authenticated Telegram status endpoint that verifies bot identity, webhook URL, pending updates, last Telegram API error, and manager chat identity without exposing the chat ID or bot token.
 - Setup now verifies getMe, registers the webhook, and confirms getWebhookInfo instead of treating setWebhook alone as a successful connection.
