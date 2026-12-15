@@ -6,13 +6,14 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 assets_source = (root / "src" / "assets.js").read_text(encoding="utf-8")
-match = re.search(r'^export const HTML = ("(?:\\\\.|[^"\\\\])*");$', assets_source, flags=re.M)
-assert match, "Worker HTML bundle not found in src/assets.js"
-html = json.loads(match.group(1))
+prefix = "export const HTML = "
+first_line = assets_source.splitlines()[0]
+assert first_line.startswith(prefix) and first_line.endswith(";"), "Worker HTML bundle not found"
+html = json.loads(first_line[len(prefix):-1])
 scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.I | re.S)
 assert scripts, "No inline JavaScript found in Worker HTML bundle"
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
-    handle.write("\\n".join(scripts))
+    handle.write("\n".join(scripts))
     path = handle.name
 try:
     subprocess.run(["node", "--check", path], check=True)
