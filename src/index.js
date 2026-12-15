@@ -102,14 +102,22 @@ async function telegramApi(env,method,payload){
 }
 async function telegramSetup(req,env,u){
  if(!env.TELEGRAM_BOT_TOKEN)return fail("Secret با نام TELEGRAM_BOT_TOKEN تنظیم نشده است",503);
- try{const bot=await telegramApi(env,"getMe",{});if(String(bot.username||"").toLowerCase()!=="whiteroseclinicbot")return fail("توکن به ربات @WhiteRoseClinicBot تعلق ندارد.",409);
- let row=await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first(),secret=row?.value;
- if(!secret){secret=token();await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_webhook_secret',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.value,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(secret,u.id).run()}
- const webhook=new URL("/api/telegram/webhook",new URL(req.url).origin).toString();await telegramApi(env,"setWebhook",{url:webhook,secret_token:secret,allowed_updates:["message"],drop_pending_updates:false});
- const hook=await telegramApi(env,"getWebhookInfo",{});if(hook.url!==webhook)return fail("تلگرام نشانی Webhook مورد انتظار را تأیید نکرد.",502);
- await audit(env,u,"telegram.webhook_configured","setting","telegram_webhook",{bot_username:bot.username});
- return j({ok:true,message:"هویت ربات و Webhook با موفقیت تأیید شد.",data:{webhook_configured:true,manager_username:TELEGRAM_MANAGER,chat_linked:!!(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value}})
- }catch(e){return fail("تنظیم تلگرام ناموفق بود: "+String(e.message||e).slice(0,220),502)}
+ let stage="getMe";
+ try{
+  const bot=await telegramApi(env,"getMe",{});
+  if(String(bot.username||"").toLowerCase()!=="whiteroseclinicbot")return fail("توکن به ربات @WhiteRoseClinicBot تعلق ندارد. ربات شناسایی‌شده: @"+String(bot.username||"نامشخص"),409);
+  stage="create_webhook_secret";
+  let row=await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first(),secret=row?.value;
+  if(!secret){secret=token();await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_webhook_secret',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(secret,u.id).run()}
+  stage="setWebhook";
+  const webhook=new URL("/api/telegram/webhook",new URL(req.url).origin).toString();
+  await telegramApi(env,"setWebhook",{url:webhook,secret_token:secret,allowed_updates:["message"],drop_pending_updates:false});
+  stage="getWebhookInfo";
+  const hook=await telegramApi(env,"getWebhookInfo",{});
+  if(hook.url!==webhook)return fail("تلگرام نشانی Webhook مورد انتظار را تأیید نکرد.",502);
+  await audit(env,u,"telegram.webhook_configured","setting","telegram_webhook",{bot_username:bot.username});
+  return j({ok:true,message:"هویت ربات و Webhook با موفقیت تأیید شد.",data:{webhook_configured:true,manager_username:TELEGRAM_MANAGER,chat_linked:!!(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value}})
+ }catch(e){return fail("خطا در مرحله "+stage+": "+String(e.message||e).slice(0,180),502)}
 }
 async function telegramStatus(req,env){
  if(!env.TELEGRAM_BOT_TOKEN)return fail("Secret با نام TELEGRAM_BOT_TOKEN تنظیم نشده است",503);
