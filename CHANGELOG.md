@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 — Telegram diagnostics and connection test (2026-12-15)
+- Added an authenticated Telegram status endpoint that verifies bot identity, webhook URL, pending updates, last Telegram API error, and manager chat identity without exposing the chat ID or bot token.
+- Setup now verifies getMe, registers the webhook, and confirms getWebhookInfo instead of treating setWebhook alone as a successful connection.
+- Added a test-message action that verifies the saved chat belongs to the configured manager before sending.
+- Records the timestamp when the manager's /start update is received.
+- Removed the duplicate dashboard server-connection badge; the header remains the single server connection indicator.
+- No D1 migrations or financial/user data changes.
+
 ## 1.4.9 — Closed submenu state fix (2026-12-15)
 - Fixed the mobile drawer showing multiple submenus while their groups were not selected.
 - Added explicit closed-state visibility, accessibility, and pointer-event rules; only an explicitly open group can show its submenu.
@@ -18,11 +26,4 @@
 - Raised the mobile drawer/backdrop layer above dashboard content and preserved the fixed desktop sidebar.
 - Close the drawer after selecting a menu item, tapping the backdrop, pressing Escape, or switching to desktop width/orientation.
 - Updated in-app release notes and Worker health version.
-- No D1 migrations or financial/user data changes.
-
-## 1.4.6 — Responsive navigation breakpoint fix (2026-12-15)
-- Fixed compact/mobile breakpoint detection so navigation submenus are moved into the mobile overlay layer only on compact screens.
-- Kept the mobile hamburger drawer and the desktop fixed sidebar behavior.
-- Re-synchronizes submenu placement when the viewport is resized or the device orientation changes.
-- Updated the in-app release notes and Worker health version.
 - No D1 migrations or financial/user data changes.
