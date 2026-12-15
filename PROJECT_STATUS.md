@@ -1,7 +1,7 @@
 # White Rose Clinic — Project Status
 
 Last updated: 2026-12-15
-Current production version: 1.4.9
+Current production version: 1.5.0
 GitHub repository: foadbarzin/rose
 Working branch: feature/white-rose-clinic-v1
 
@@ -10,13 +10,14 @@ Working branch: feature/white-rose-clinic-v1
 - Production URL: https://white-rose-clinic.foadbarzin.workers.dev
 - D1 database: `white-rose-clinic-db`
 - D1 binding: `DB`
-- Telegram bot secret binding is retained during Worker uploads.
+- Telegram bot secret binding: `TELEGRAM_BOT_TOKEN`
 
-## 1.4.9 navigation changes
-- A submenu is visible only when its own parent group is explicitly open.
-- Closed groups are hidden and non-interactive even if older CSS rules remain.
-- The active child page can still open its parent group.
-- Desktop sidebar and existing permissions remain unchanged.
+## 1.5.0 Telegram changes
+- Admin-only Telegram status endpoint checks bot identity, webhook URL, pending updates, Telegram's latest webhook error, and manager chat identity.
+- Setup verifies bot identity before setting the webhook and checks Telegram's returned webhook configuration.
+- Admin-only test-message endpoint checks the saved Chat ID username against the configured manager before sending a test message.
+- Webhook records the timestamp of the manager's `/start` message.
+- Dashboard duplicate server connection badge removed; header indicator is the single server connection status.
 
 ## Data protection
 - No database migrations were changed or applied for this release.
