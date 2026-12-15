@@ -1,31 +1,30 @@
-# Rose Finance - Project Status
+# White Rose Clinic — Project Status
 
-Last updated: 2026-12-08
-Current code version: 0.2.0
-Default branch: main
+Last updated: 2026-12-15
+Current production version: 1.4.6
+GitHub repository: foadbarzin/rose
+Working branch: feature/white-rose-clinic-v1
 
-## Confirmed in GitHub
-- Worker entry point and static assets exist.
-- D1 migrations 0001 and 0002 exist.
-- Account and double-entry journal APIs exist.
-- Persian RTL UI includes account setup, voucher entry and trial balance.
-- API uses a server-side secret; the browser session keeps the key only in sessionStorage.
-- SQL smoke test passed locally for the ledger schema, sequence generation, balanced lines and posted-entry immutability.
-- Jalali conversion spot checks passed for 1404/01/01, 1405/01/01, 1405/09/17 and 1405/12/29.
+## Production environment
+- Cloudflare Worker: `white-rose-clinic`
+- Production URL: https://white-rose-clinic.foadbarzin.workers.dev
+- D1 database: `white-rose-clinic-db`
+- Database binding: `DB`
+- Existing Telegram bot secret binding is retained during Worker uploads.
 
-## Not complete / not production ready
-- No Cloudflare D1 database ID has been configured.
-- Migrations have not been applied to a real Cloudflare database.
-- Worker has not been deployed or tested against a live D1 binding.
-- Multi-user authentication, user provisioning, roles and session management are not implemented.
-- Shared API-token access is a temporary single-admin development gate, not a production identity system.
-- No automated integration test suite, security review, backup/restore drill or load test.
-- No edit/reversal workflow, attachments, bank reconciliation, closing periods or export files.
+## 1.4.6 navigation changes
+- Mobile uses the hamburger button and off-canvas sidebar drawer.
+- Desktop retains the fixed right-to-left sidebar.
+- Navigation group submenus use the actual 760px responsive breakpoint.
+- Submenu placement is synchronized on resize and orientation changes.
+- The release dialog and health endpoint report version 1.4.6.
 
-## Required before production
-1. Configure the real D1 database ID in wrangler.toml.
-2. Apply migrations to the target D1 database.
-3. Set a strong ROSE_API_TOKEN Worker secret.
-4. Implement proper user authentication and authorization (preferably Cloudflare Access JWT validation or a dedicated identity provider).
-5. Add request rate limiting, backup policy, reversal workflow and automated tests.
-6. Deploy to a staging Worker, run API/UI acceptance tests, then deploy production.
+## Data protection
+- No database migrations were changed or applied for this release.
+- No financial, invoice, customer, user, session, or audit records were modified.
+- Existing D1 and secret bindings are retained.
+
+## Verification
+- Worker bundle structure and navigation selectors are checked in CI.
+- JavaScript syntax checks run against the Worker modules and embedded UI scripts.
+- Production health endpoint is checked after deployment.
