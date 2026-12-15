@@ -41,6 +41,8 @@ assert "mobile-menu-button" in html and "mobile-nav-backdrop" in html, "Mobile h
 assert "mobile-nav-open" in html and "nav-submenu-portal" in html, "Mobile drawer/submenu behavior is missing"
 assert "Powered by" in html and "Foad Barzin" in html, "Creator copyright is missing"
 assert "mobile-navigation-inline-drawer-v149" in html, "Mobile inline drawer layout is missing"
+assert "mobile-navigation-closed-state-v150" in html, "Closed submenu state guard is missing"
+assert '.nav-group:not(.is-open)>.nav-submenu' in html, "Closed groups must hide their submenus"
 assert 'if(submenu||portal||toggle)return;' in html, "Submenu touch selection must not be closed by outside-tap handler"
 assert "function positionCompactSubmenu(){}" in html, "Mobile submenu must remain in the drawer flow"
 assert "mobile-hamburger-drawer-script-v148" in html, "Current hamburger interaction controller is missing"
