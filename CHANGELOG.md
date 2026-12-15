@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2 — Telegram diagnostics and delivery validation (2026-12-15)
+- Added admin-only status checks for bot identity, webhook URL, pending updates, and manager chat identity.
+- Setup validates bot identity and confirms the webhook after registration.
+- Added real test-message action and manager chat validation before sending reports.
+- Telegram API errors are surfaced to the admin instead of a generic internal server error.
+- No D1 migrations or financial data changes.
+
 ## 1.5.1 — Single server connection indicator (2026-12-15)
 - Removed the second server connection badge beside the dashboard title.
 - Kept the header commandbar connection indicator as the single server connection status.
