@@ -102,13 +102,28 @@ async function telegramApi(env,method,payload){
 }
 async function telegramSetup(req,env,u){
  if(!env.TELEGRAM_BOT_TOKEN)return fail("Secret با نام TELEGRAM_BOT_TOKEN تنظیم نشده است",503);
- let row=await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first();
- let secret=row?.value;
- if(!secret){secret=token();await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_webhook_secret',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(secret,u.id).run()}
- const webhook=new URL("/api/telegram/webhook",new URL(req.url).origin).toString();
- await telegramApi(env,"setWebhook",{url:webhook,secret_token:secret,allowed_updates:["message"],drop_pending_updates:false});
- await audit(env,u,"telegram.webhook_configured","setting","telegram_webhook");
- return j({ok:true,message:"اتصال وب‌هوک تلگرام تنظیم شد.",data:{webhook_configured:true,manager_username:TELEGRAM_MANAGER,chat_linked:!!(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value}})
+ try{const bot=await telegramApi(env,"getMe",{});if(String(bot.username||"").toLowerCase()!=="whiteroseclinicbot")return fail("توکن به ربات @WhiteRoseClinicBot تعلق ندارد.",409);
+ let row=await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first(),secret=row?.value;
+ if(!secret){secret=token();await env.DB.prepare("INSERT INTO clinic_settings(key,value,updated_by) VALUES('telegram_webhook_secret',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.value,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(secret,u.id).run()}
+ const webhook=new URL("/api/telegram/webhook",new URL(req.url).origin).toString();await telegramApi(env,"setWebhook",{url:webhook,secret_token:secret,allowed_updates:["message"],drop_pending_updates:false});
+ const hook=await telegramApi(env,"getWebhookInfo",{});if(hook.url!==webhook)return fail("تلگرام نشانی Webhook مورد انتظار را تأیید نکرد.",502);
+ await audit(env,u,"telegram.webhook_configured","setting","telegram_webhook",{bot_username:bot.username});
+ return j({ok:true,message:"هویت ربات و Webhook با موفقیت تأیید شد.",data:{webhook_configured:true,manager_username:TELEGRAM_MANAGER,chat_linked:!!(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value}})
+ }catch(e){return fail("تنظیم تلگرام ناموفق بود: "+String(e.message||e).slice(0,220),502)}
+}
+async function telegramStatus(req,env){
+ if(!env.TELEGRAM_BOT_TOKEN)return fail("Secret با نام TELEGRAM_BOT_TOKEN تنظیم نشده است",503);
+ try{const [bot,hook,chat]=await Promise.all([telegramApi(env,"getMe",{}),telegramApi(env,"getWebhookInfo",{}),env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first()]);
+ let valid=false,chatError=null;if(chat?.value){try{const info=await telegramApi(env,"getChat",{chat_id:chat.value});valid=String(info.username||"").toLowerCase()===TELEGRAM_MANAGER.toLowerCase()}catch(e){chatError=String(e.message||e).slice(0,160)}}
+ const expected=new URL("/api/telegram/webhook",new URL(req.url).origin).toString();return j({ok:true,data:{bot_username:bot.username||null,bot_identity_valid:String(bot.username||"").toLowerCase()==="whiteroseclinicbot",webhook_configured:!!hook.url,webhook_url_matches:hook.url===expected,pending_update_count:hook.pending_update_count||0,last_error_message:hook.last_error_message||null,chat_linked:!!chat?.value,manager_chat_valid:valid,chat_error:chatError}})
+ }catch(e){return fail("بررسی تلگرام ناموفق بود: "+String(e.message||e).slice(0,200),502)}
+}
+async function telegramTestMessage(req,env,u){
+ if(!env.TELEGRAM_BOT_TOKEN)return fail("Secret با نام TELEGRAM_BOT_TOKEN تنظیم نشده است",503);
+ const chat=(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value;if(!chat)return fail("Chat ID مدیر ثبت نشده است؛ مدیر باید ابتدا ربات را Start کند.",409);
+ try{const info=await telegramApi(env,"getChat",{chat_id:chat});if(String(info.username||"").toLowerCase()!==TELEGRAM_MANAGER.toLowerCase())return fail("Chat ID ذخیره‌شده متعلق به @"+TELEGRAM_MANAGER+" نیست؛ مدیر باید ربات را Start کند.",409);
+ const sent=await telegramApi(env,"sendMessage",{chat_id:chat,text:"🌹 پیام آزمایشی کلینیک رز سفید\nاتصال ربات و ارسال پیام به مدیر تأیید شد."});await audit(env,u,"telegram.test_message_sent","telegram",null,{message_id:sent.message_id});return j({ok:true,message:"پیام آزمایشی با موفقیت برای مدیر ارسال شد."})
+ }catch(e){return fail("ارسال پیام آزمایشی ناموفق بود: "+String(e.message||e).slice(0,200),502)}
 }
 async function telegramWebhook(req,env){
  const secret=(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_webhook_secret'").first())?.value;
@@ -143,7 +158,7 @@ async function sendTelegramLong(env,chatId,message){
 }
 async function telegramSendManagerReport(req,env,u){
  const chat=(await env.DB.prepare("SELECT value FROM clinic_settings WHERE key='telegram_chat_id'").first())?.value;
- if(!chat)return fail("مدیر هنوز ربات را Start نکرده است؛ مدیر باید با حساب @"+TELEGRAM_MANAGER+" ربات را Start کند.",409);
+ if(!chat)return fail("مدیر هنوز ربات را Start نکرده است؛ مدیر باید با حساب @"+TELEGRAM_MANAGER+" ربات را Start کند.",409); try{const info=await telegramApi(env,"getChat",{chat_id:chat});if(String(info.username||"").toLowerCase()!==TELEGRAM_MANAGER.toLowerCase())return fail("Chat ID ذخیره‌شده متعلق به @"+TELEGRAM_MANAGER+" نیست؛ مدیر باید ربات را Start کند.",409)}catch(e){return fail("شناسه گفت‌وگوی مدیر معتبر نیست: "+String(e.message||e).slice(0,160),409)}
  const activity=await telegramActivityReport(env);
  const fmt=n=>Number(n||0).toLocaleString("en-US");
  const lastText=activity.latest?.created_at?new Date(activity.latest.created_at).toLocaleString("fa-IR",{timeZone:"Asia/Tehran"}):"ثبت نشده";
@@ -195,7 +210,7 @@ async function invoiceDetail(req,env){const id=new URL(req.url).pathname.split("
 async function expense(req,env,u){if(req.method==="GET")return j({ok:true,data:await (await env.DB.prepare("SELECT id,title,amount_rial,expense_date,description,created_by,created_at,is_active FROM clinic_expenses WHERE is_active=1 ORDER BY expense_date DESC").all()).results||[]});const b=await bodyOf(req);if(!textOk(b.title,200)||!intOk(b.amount_rial,1)||!dateOk(b.expense_date))return fail("عنوان، مبلغ و تاریخ هزینه الزامی است");const id=uuid();await env.DB.prepare("INSERT INTO clinic_expenses(id,title,amount_rial,expense_date,description,created_by) VALUES(?,?,?,?,?,?)").bind(id,b.title.trim(),b.amount_rial,b.expense_date,b.description||null,u.id).run();await audit(env,u,"expense.created","expense",id);return j({ok:true,data:{id}},201)}
 async function dashboard(url,env){const from=url.searchParams.get("from"),to=url.searchParams.get("to");if(from&&!dateOk(from)||to&&!dateOk(to)||from&&to&&from>to)return fail("بازه تاریخ نامعتبر است");const a=await env.DB.prepare("SELECT COALESCE(SUM(payable_rial),0) revenue,(SELECT COALESCE(SUM(amount_rial),0) FROM clinic_expenses WHERE is_active=1 AND (? IS NULL OR expense_date>=?) AND (? IS NULL OR expense_date<=?)) expenses,(SELECT COALESCE(SUM(doctor_commission_rial),0) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) doctor_commission,(SELECT COALESCE(SUM(operator_commission_rial),0) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) operator_commission,(SELECT COUNT(*) FROM clinic_customers WHERE is_active=1 AND (? IS NULL OR substr(created_at,1,10)>=?) AND (? IS NULL OR substr(created_at,1,10)<=?)) customers,(SELECT COUNT(*) FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?)) services,(SELECT COUNT(*) FROM clinic_invoices WHERE (? IS NULL OR invoice_date>=?) AND (? IS NULL OR invoice_date<=?)) invoices FROM clinic_invoices WHERE (? IS NULL OR invoice_date>=?) AND (? IS NULL OR invoice_date<=?)").bind(from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to,from,from,to,to).first();return j({ok:true,data:{...a,net_profit_rial:a.revenue-a.expenses}})}
 async function reportCommission(url,env,type){const from=url.searchParams.get("from"),to=url.searchParams.get("to");const col=type==="doctor"?"doctor":"operator";return env.DB.prepare("SELECT "+col+"_id provider_id,"+col+"_name_snapshot provider_name,SUM("+col+"_commission_rial) commission_rial,COUNT(*) service_count FROM clinic_invoice_items it JOIN clinic_invoices i ON i.id=it.invoice_id WHERE "+col+"_id IS NOT NULL AND (? IS NULL OR i.invoice_date>=?) AND (? IS NULL OR i.invoice_date<=?) GROUP BY "+col+"_id,"+col+"_name_snapshot ORDER BY commission_rial DESC").bind(from,from,to,to).all().then(x=>j({ok:true,data:x.results}))}
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==="/api/health")return j({ok:true,application:"White Rose Clinic",version:"1.4.9",database:!!env.DB});if(req.method==="GET"&&["/","/index.html"].includes(url.pathname))return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin"}});
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==="/api/health")return j({ok:true,application:"White Rose Clinic",version:"1.5.2",database:!!env.DB});if(req.method==="GET"&&["/","/index.html"].includes(url.pathname))return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin"}});
 if(req.method==="GET"&&url.pathname==="/manifest.webmanifest")return new Response(MANIFEST,{headers:{"content-type":"application/manifest+json; charset=utf-8","cache-control":"public, max-age=3600"}});
 if(req.method==="GET"&&url.pathname==="/sw.js")return new Response(SERVICE_WORKER,{headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-cache","service-worker-allowed":"/"}});
 if(req.method==="GET"&&url.pathname==="/icon.svg")return new Response(ICON,{headers:{"content-type":"image/svg+xml","cache-control":"public, max-age=86400"}});
@@ -216,6 +231,8 @@ if(url.pathname==="/api/invoices")return await invoice(req,env,u);
 if(url.pathname.startsWith("/api/invoices/")&&req.method==="GET")return await invoiceDetail(req,env);
 if(url.pathname==="/api/admin/users")return await adminUsers(req,env,u);
 if(url.pathname==="/api/admin/settings")return await adminSettings(req,env,u);
+if(url.pathname==="/api/admin/telegram/status"&&req.method==="GET")return await telegramStatus(req,env);
+if(url.pathname==="/api/admin/telegram/test"&&req.method==="POST")return await telegramTestMessage(req,env,u);
 if(url.pathname==="/api/admin/telegram/setup"&&req.method==="POST")return await telegramSetup(req,env,u);
 if(url.pathname==="/api/admin/telegram/send-report"&&req.method==="POST")return await telegramSendManagerReport(req,env,u);
 if(url.pathname==="/api/admin/discount-requests")return await discountRequests(req,env,u);
@@ -225,4 +242,4 @@ if(url.pathname==="/api/dashboard"&&req.method==="GET")return await dashboard(ur
 if(url.pathname==="/api/admin/commissions/doctors")return await reportCommission(url,env,"doctor");
 if(url.pathname==="/api/admin/commissions/operators")return await reportCommission(url,env,"operator");
 return fail("مسیر پیدا نشد",404)
-}catch(e){console.error("Clinic API error",e);return fail("خطای داخلی سرور رخ داد",500)}}};
+}catch(e){console.error("Clinic API error",url.pathname,e);return fail(url.pathname.startsWith("/api/admin/telegram/")?"خطای تلگرام/سرور: "+String(e.message||e).slice(0,220):"خطای داخلی سرور رخ داد",500)}}};
