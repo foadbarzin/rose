@@ -5,16 +5,22 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-html = (root / "public" / "index.html").read_text(encoding="utf-8")
+assets_source = (root / "src" / "assets.js").read_text(encoding="utf-8")
+match = re.search(r'^export const HTML = ("(?:\\\\.|[^"\\\\])*");$', assets_source, flags=re.M)
+assert match, "Worker HTML bundle not found in src/assets.js"
+html = json.loads(match.group(1))
 scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.I | re.S)
-assert scripts, "No inline JavaScript found in public/index.html"
+assert scripts, "No inline JavaScript found in Worker HTML bundle"
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
-    handle.write("\n".join(scripts))
+    handle.write("\\n".join(scripts))
     path = handle.name
 try:
     subprocess.run(["node", "--check", path], check=True)
 finally:
     Path(path).unlink(missing_ok=True)
+
+subprocess.run(["node", "--check", str(root / "src" / "index.js")], check=True)
+subprocess.run(["node", "--check", str(root / "src" / "assets.js")], check=True)
 
 manifest = json.loads((root / "public" / "manifest.webmanifest").read_text(encoding="utf-8"))
 assert manifest["name"] == "White Rose Clinic"
@@ -23,8 +29,14 @@ subprocess.run(["node", "--check", str(sw_path)], check=True)
 sw = sw_path.read_text(encoding="utf-8")
 assert 'url.pathname.startsWith("/api/")' in sw, "Private API responses must not be cached"
 
-required_ids = ["loginView", "setupPanel", "setupBtn", "appView", "customerForm", "serviceForm", "doctorForm",
-                "operatorForm", "invoiceForm", "expenseForm", "userForm", "passwordForm"]
+required_ids = ["loginView", "setupPanel", "setupBtn", "appView", "customerForm", "serviceForm",
+                "doctorForm", "operatorForm", "invoiceForm", "expenseForm", "userForm", "passwordForm"]
 for element_id in required_ids:
     assert f'id="{element_id}"' in html, f"Missing UI element: {element_id}"
-print("Frontend JavaScript syntax and core UI structure: OK")
+
+assert 'function isCompactNav(){return typeof window!=="undefined"' in html, "Mobile breakpoint detection is disabled"
+assert 'class="sidebar"' in html and 'class="workspace"' in html, "Desktop sidebar layout is missing"
+assert "mobile-menu-button" in html and "mobile-nav-backdrop" in html, "Mobile hamburger drawer is missing"
+assert "mobile-nav-open" in html and "nav-submenu-portal" in html, "Mobile drawer/submenu behavior is missing"
+assert "Powered by" in html and "Foad Barzin" in html, "Creator copyright is missing"
+print("PASS: Worker UI syntax, responsive navigation, PWA shell, and core clinic forms")
